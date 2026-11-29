@@ -39,6 +39,16 @@ voz el resultado.
 - **No subir a git** los pesos del modelo (`*.pt`), las imágenes del dataset ni las capturas de
   evidencia (ya están en `.gitignore`).
 
+## Base de datos
+
+- **Siempre local:** SQL Server `.\SQLEXPRESS`, base `PanelHigiene`, autenticación de Windows.
+  No hay servidor remoto ni nube.
+- La cadena de conexión va en `panel/PanelHigiene/appsettings.Development.json` (no va en git; la
+  plantilla es `appsettings.Development.ejemplo.json`). `appsettings.json` no lleva credenciales.
+- **Migraciones de EF Core** (code first) en `panel/PanelHigiene/Datos/Migraciones`. Nada de base de
+  datos primero.
+- EF Core 10.0.x: la 11 pide .NET 11, que no está instalado.
+
 ## Git
 
 - Repositorio privado: `JulianValdess/ModeloMarisqueria` (GitHub personal, no la cuenta de trabajo).
@@ -56,5 +66,6 @@ voz el resultado.
 ## Estado
 
 - Estructura de carpetas, `.gitignore`, `README.md` y este archivo creados.
-- Aún no hay código de aplicación.
+- Panel: proyecto `panel/PanelHigiene` (Razor Pages, .NET 10) con entidades, `ContextoHigiene` y
+  sembrador. Aún sin pantallas propias.
 - Pendiente: invitar a Maryjose como colaboradora (falta su usuario o correo de GitHub).

@@ -64,7 +64,29 @@ _(Pendiente: definir qué papel exacto tiene la app móvil — ¿cámara alterna
 
 ### 1. Base de datos
 
-_(Pendiente: script o migraciones, cadena de conexión.)_
+SQL Server **local**, instancia `.\SQLEXPRESS`, base `PanelHigiene`, con autenticación de Windows
+(sin usuario ni contraseña). La base se crea con **migraciones de EF Core**.
+
+Solo la primera vez:
+
+```bash
+dotnet tool update -g dotnet-ef        # herramienta de migraciones (o "install" si no la tiene)
+cd panel/PanelHigiene
+cp appsettings.Development.ejemplo.json appsettings.Development.json   # no va en git
+```
+
+Crear y aplicar las migraciones:
+
+```bash
+cd panel/PanelHigiene
+dotnet ef migrations add CreacionInicial -o Datos/Migraciones
+dotnet ef database update
+```
+
+Al arrancar el panel en modo desarrollo, el sembrador (`Datos/SembradorDatos.cs`) carga
+3 áreas, sus requisitos y 8 empleados de prueba si la base está vacía.
+
+Tablas: `Areas`, `Empleados`, `RequisitosArea`, `Verificaciones` y `DetallesVerificacion`.
 
 ### 2. servicio-ia
 
@@ -79,13 +101,15 @@ Puerto: _(pendiente)_
 
 ### 3. panel
 
+Requiere .NET 10 SDK.
+
 ```bash
-cd panel
-# (pendiente) configurar cadena de conexión y URL del servicio-ia
-# (pendiente) comando para arrancar el panel
+cd panel/PanelHigiene
+dotnet run
 ```
 
-Puerto: _(pendiente)_
+Abre en `https://localhost:7208` (o `http://localhost:5122`).
+_(Pendiente: URL del servicio-ia.)_
 
 ### 4. app-movil
 
@@ -105,7 +129,18 @@ _(Pendiente.)_
 
 ## Modelo de datos
 
-_(Pendiente: tablas y columnas, en español.)_
+| Tabla | Para qué | Columnas |
+|---|---|---|
+| `Areas` | Áreas de trabajo | Id, Nombre (único), Activa |
+| `Empleados` | Quién se verifica | Id, NumeroEmpleado (único), Nombre, Puesto, AreaId, Activo, FechaAlta |
+| `RequisitosArea` | Qué prendas exige cada área (un renglón por área y prenda) | Id, AreaId, Clase, Obligatorio |
+| `Verificaciones` | Cada revisión frente a la cámara | Id, EmpleadoId, FechaHora, Cumple, RutaImagenAnotada, UmbralUsado, VersionModelo, Dispositivo, CuadrosEvaluados |
+| `DetallesVerificacion` | Resultado por prenda de cada verificación | Id, VerificacionId, Clase, Detectado, Confianza, CoordenadasCaja (JSON) |
+
+- `Clase` se guarda como texto y solo admite `gorra`, `cubrebocas` o `mandil`.
+- Índices para los tableros: `Verificaciones(FechaHora)` y `Verificaciones(EmpleadoId)`.
+- Borrar un área no borra a sus empleados, y borrar un empleado no borra su historial (la base
+  lo impide). Borrar una verificación sí borra sus detalles.
 
 ## Cómo trabajamos con git (ramas)
 
