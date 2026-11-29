@@ -76,23 +76,36 @@ app-movil/android/app/release/
 *.iml
 
 # ---------- Modelo YOLO: pesos y resultados ----------
+# Los pesos entrenados se publican como Release de GitHub, no en git.
 *.pt
 *.pth
 *.onnx
 *.engine
 *.tflite
+*.safetensors
 modelo/runs/
 runs/
 wandb/
 
-# ---------- Dataset: imagenes y etiquetas ----------
+# ---------- Dataset completo ----------
+# El dataset se publica en Mendeley Data, no en git.
+# Solo se versionan los scripts y el archivo de configuracion (data.yaml).
 modelo/dataset/
 modelo/datasets/
+modelo/images/
+modelo/labels/
+modelo/train/
+modelo/valid/
+modelo/val/
+modelo/test/
 modelo/**/*.jpg
 modelo/**/*.jpeg
 modelo/**/*.png
 modelo/**/*.bmp
 modelo/**/*.webp
+modelo/**/*.zip
+modelo/**/*.rar
+modelo/**/*.7z
 *.cache
 
 # ---------- Capturas de evidencia (fotos de empleados) ----------

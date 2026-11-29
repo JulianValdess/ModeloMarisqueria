@@ -107,7 +107,26 @@ _(Pendiente.)_
 
 _(Pendiente: tablas y columnas, en español.)_
 
-## Notas
+## Archivos grandes: pesos y dataset
 
-- Los pesos del modelo (`*.pt`), las imágenes del dataset y las capturas de evidencia **no se
-  suben a git** (ver `.gitignore`). Se comparten por fuera: _(pendiente: dónde)_.
+Los pesos del modelo, el dataset y las capturas de evidencia **no viven en git** (ver
+`.gitignore`). Pesan demasiado y git no está hecho para archivos binarios grandes.
+
+| Qué | Dónde se publica | Enlace |
+|---|---|---|
+| Pesos entrenados (`*.pt`) | **Release de GitHub** de este repositorio | _(pendiente, cuando exista el primer Release)_ |
+| Dataset (imágenes y etiquetas) | **Mendeley Data** | _(pendiente, cuando se publique)_ |
+| Capturas de evidencia | No se publican: son fotos de empleados y se quedan en el equipo donde corre el panel | — |
+
+### Pesos: cómo se publican y cómo se descargan
+
+Cada versión del modelo entrenado se sube como archivo adjunto de un Release
+(`v1.0`, `v1.1`…), con las métricas del entrenamiento en la descripción.
+
+Para usarlos, descargue el `.pt` del Release y colóquelo en `servicio-ia/` _(pendiente: ruta exacta
+y nombre del archivo)_.
+
+### Dataset: cómo se descarga
+
+Descargue el dataset desde Mendeley Data y descomprímalo en `modelo/dataset/`
+_(pendiente: estructura de carpetas esperada)_.
