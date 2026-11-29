@@ -1,0 +1,112 @@
+@model PanelHigiene.Pages.Tableros.VistaTableros
+@{
+    var mx = System.Globalization.CultureInfo.GetCultureInfo("es-MX");
+    var dias = Enumerable.Range(0, Model.Dias).Select(i => Model.Desde.AddDays(i)).ToList();
+    string Fecha(DateOnly d) => d.ToString("ddd d 'de' MMM", mx);
+}
+
+@* Cumplimiento por empleado. Es una tabla (asi cada valor se lee sin raton) con una barra por
+   empleado y, en periodos cortos, una tira con un cuadro por dia. Los tooltips usan el mismo
+   data-tooltip que las graficas. *@
+<section class="grafica-tarjeta grafica-tarjeta--ancha" aria-labelledby="g-empleados">
+    <h2 id="g-empleados" class="grafica-tarjeta__titulo">Cumplimiento por empleado</h2>
+    <p class="grafica-tarjeta__sub">
+        Del menor al mayor cumplimiento: los primeros son a quienes conviene hablarles. Un día con incidencia
+        es un día en que al menos una de sus verificaciones no cumplió.
+    </p>
+
+    @if (Model.MostrarTira)
+    {
+        <ul class="leyenda" aria-label="Qué significa cada cuadro de la tira">
+            <li><span class="tira__dia tira__dia--incidencia" aria-hidden="true"></span> Tuvo incidencia</li>
+            <li><span class="tira__dia tira__dia--cumplio" aria-hidden="true"></span> Cumplió todo el día</li>
+            <li><span class="tira__dia tira__dia--vacio" aria-hidden="true"></span> No se verificó</li>
+        </ul>
+    }
+
+    <div class="table-responsive">
+        <table class="table align-middle empleados-tabla">
+            <thead>
+                <tr>
+                    <th scope="col">Empleado</th>
+                    <th scope="col">Área</th>
+                    <th scope="col" class="empleados-tabla__barra">Cumplimiento</th>
+                    <th scope="col" class="text-end">Verificaciones</th>
+                    <th scope="col" class="text-end">Días con incidencia</th>
+                    @if (Model.MostrarTira)
+                    {
+                        <th scope="col" class="empleados-tabla__tira">
+                            Día por día
+                            <span class="empleados-tabla__rango">@Model.Desde.ToString("dd/MM", mx) → @Model.Hasta.ToString("dd/MM", mx)</span>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.Empleados)
+                {
+                    var incidencias = e.DiasConIncidencia;
+                    var textoBarra = e.Porcentaje is { } pe
+                        ? $"{e.Nombre}: {pe:0} % ({e.Cumplen} de {e.Total} verificaciones cumplieron)"
+                        : $"{e.Nombre}: no se verificó en este periodo";
+                    var textoIncidencias = incidencias.Count == 0
+                        ? $"{e.Nombre}: ningún día con incidencia"
+                        : $"{e.Nombre}, días con incidencia: {string.Join(", ", incidencias.Select(Fecha))}";
+                    <tr>
+                        <th scope="row">
+                            <span class="font-monospace text-body-secondary">@e.Numero</span>
+                            @e.Nombre
+                        </th>
+                        <td>@e.Area</td>
+                        <td>
+                            @if (e.Porcentaje is { } p)
+                            {
+                                <div class="barra-celda" tabindex="0" data-tooltip="@textoBarra" aria-label="@textoBarra">
+                                    <div class="barra-celda__pista"><div class="barra-celda__relleno" style="width: @Graficas.N(p)%"></div></div>
+                                    <span class="barra-celda__valor">@p.ToString("0") %</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-body-secondary">Sin verificaciones</span>
+                            }
+                        </td>
+                        <td class="text-end">@e.Total</td>
+                        <td class="text-end">
+                            <span class="incidencias @(incidencias.Count > 0 ? "incidencias--si" : "")" tabindex="0"
+                                  data-tooltip="@textoIncidencias" aria-label="@textoIncidencias">@incidencias.Count</span>
+                        </td>
+                        @if (Model.MostrarTira)
+                        {
+                            <td>
+                                @* Una celda por dia. No son enfocables una por una (serian demasiadas paradas
+                                   del teclado): el conteo de la columna anterior lista las fechas. *@
+                                <div class="tira" style="--dias: @dias.Count" aria-hidden="true">
+                                    @foreach (var d in dias)
+                                    {
+                                        if (e.Dias.TryGetValue(d, out var dia))
+                                        {
+                                            var texto = dia.Incidencia
+                                                ? $"{Fecha(d)}: incidencia ({dia.Total - dia.Cumplen} de {dia.Total} no {(dia.Total - dia.Cumplen == 1 ? "cumplió" : "cumplieron")})"
+                                                : $"{Fecha(d)}: cumplió ({dia.Total} de {dia.Total})";
+                                            <span class="tira__dia @(dia.Incidencia ? "tira__dia--incidencia" : "tira__dia--cumplio")" data-tooltip="@texto"></span>
+                                        }
+                                        else
+                                        {
+                                            <span class="tira__dia tira__dia--vacio" data-tooltip="@Fecha(d): no se verificó"></span>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!Model.MostrarTira)
+    {
+        <p class="grafica-tarjeta__nota">La tira día por día se muestra en periodos de hasta @VistaTableros.DiasMaximosTira días.</p>
+    }
+</section>

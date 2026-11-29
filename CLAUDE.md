@@ -90,6 +90,10 @@ voz el resultado.
     En una vista: `@Html.Icono("camera")` (`Vistas/Iconos.cs`).
 - **CSS propio** solo en `wwwroot/css/site.css`, para lo que Bootstrap no trae. Colores en
   variables de `:root` (`--color-marca`, `--color-cumple`, `--color-falta`).
+- **Todo el panel usa el ancho completo de la pantalla** (decisión del usuario): `<main>` y el pie
+  llevan la clase `contenido` (margen lateral que crece con la pantalla), no `container-xl`. No
+  centrar ni limitar el ancho de una pantalla nueva. Excepción: la Estación, cuyo contenido va
+  centrado para leerse a un metro.
 - **Menú:** las secciones (Estación, Registros, Tableros, Empleados, Áreas) salen de
   `Vistas/Secciones.cs`. Una sección nueva se agrega ahí y aparece en el menú y en el inicio.
 - Sección sin construir: `<partial name="_MarcadorPosicion" model="@("lo que tendrá")" />`.
@@ -145,6 +149,40 @@ voz el resultado.
   celdas que empiezan con `= + - @` llevan `'` delante para que Excel no las tome como fórmula.
 - Aviso de privacidad al pie: las imágenes son evidencia de cumplimiento, sin reconocimiento facial.
 
+## Panel: Tableros
+
+- Archivos: `Pages/Tableros/` (`Index`, `_Tableros`, `_GraficaLinea`, `_GraficaColumnas`,
+  `_GraficaRanking`, `_TablaDatos`), `Vistas/Graficas.cs` (geometría) y `wwwroot/js/tableros.js`
+  (tooltip).
+- **Gráficas en SVG hechas en Razor, sin librerías.** Una serie por gráfica = un solo color,
+  `--color-dato` (#0b7fa8, validado: luminosidad, saturación y contraste ≥ 3:1; el azul del panel
+  no pasa la saturación para marcar datos). Los textos usan colores de texto, nunca el del dato.
+- Trazo: línea de 2px, puntos de 8px con anillo blanco, columnas de máximo 24px con punta
+  redondeada y base cuadrada, cuadrícula de 1px sólida. Solo se rotula lo que importa (último
+  valor, máximo y mínimo); el resto, en el tooltip y en «Ver datos en tabla» (cada gráfica tiene
+  la suya). Tooltip con ratón y con teclado; zona de hover más grande que la marca.
+- **Filtro:** rango de fechas (por omisión los últimos 30 días; atajos Hoy/7/30/90) y área. Todo
+  respeta el filtro. Los filtros van DENTRO de la parcial (un atajo cambia las fechas de los
+  campos). Fechas al revés se acomodan; máximo un año.
+- Sumas en SQL (`GROUP BY` por día, área, hora y prenda), no en memoria.
+- Días u horas sin datos quedan en blanco (no es lo mismo que 0 %).
+- **«Qué prenda falta más»** cuenta detalles `Obligatoria` y no `Detectado`; el % es sobre los
+  incumplimientos (puede sumar más de 100 %). El hallazgo («conviene revisar el abasto») solo sale
+  si una prenda domina con ≥ 60 % y sin empate.
+- **Tarjetas:** son de hoy si hoy está en el rango; si no, del último día del rango. **No hay
+  turnos**: «empleados que no han pasado el chequeo» = empleados activos (del área) sin una
+  verificación que cumpla ese día (sin verificarse + no han cumplido).
+- Con un área filtrada, «por área» muestra el número en vez de una gráfica de una sola columna.
+- **Por empleado** (`_Empleados.cshtml`, a todo lo ancho): tabla con barra de cumplimiento,
+  verificaciones, días con incidencia (día con al menos una verificación que no cumplió; su tooltip
+  lista las fechas) y una tira con un cuadro por día (rojo `--color-falta` = incidencia, azul
+  `--color-dato` = cumplió, vacío = no se verificó; pareja validada para daltonismo). Del menor al
+  mayor cumplimiento; los que no se verificaron, al final. La tira solo en periodos de hasta 62 días.
+  Suma en SQL por empleado y día.
+- Las gráficas van **dos por renglón** aunque sobre ancho: con cuatro, la letra de los ejes queda
+  de ~8px y no se lee.
+- Dentro de `@for`/`@if`, Razor toma `<text>` como etiqueta suya: las `<text>` de SVG van con `@:`.
+
 ## Git
 
 - Repositorio privado: `JulianValdess/ModeloMarisqueria` (GitHub personal, no la cuenta de trabajo).
@@ -165,5 +203,6 @@ voz el resultado.
 - Panel: proyecto `panel/PanelHigiene` (Razor Pages, .NET 10) con entidades, `ContextoHigiene` y
   sembrador. htmx integrado con la pantalla de ejemplo `Empleados`. Layout con menú de las cinco
   secciones; la Estación ya verifica (cámara, ráfaga, servicio, voz y registro) y Registros
-  lista, filtra, pagina, exporta a CSV y abre el detalle; Tableros y Áreas son marcadores de posición.
+  lista, filtra, pagina, exporta a CSV y abre el detalle; Tableros muestra tarjetas y 4 gráficas;
+  Áreas es marcador de posición.
 - Pendiente: invitar a Maryjose como colaboradora (falta su usuario o correo de GitHub).
