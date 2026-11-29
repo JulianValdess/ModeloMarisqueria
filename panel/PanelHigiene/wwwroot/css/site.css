@@ -570,3 +570,296 @@ h1 {
     max-height: 70vh;
   }
 }
+
+/* =========================================================
+   Registros: filtros, tabla, paginacion y detalle
+   ========================================================= */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.filtros__campo {
+  flex: 1 1 10rem;
+}
+
+.filtros__campo--ancho {
+  flex-basis: 14rem;
+}
+
+.filtros .form-label {
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.filtros__acciones {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.registros {
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.registros__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.registros__conteo {
+  margin: 0;
+  color: var(--bs-secondary-color);
+}
+
+.registros__vacio {
+  margin: 0;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
+}
+
+.registros__tabla {
+  margin-bottom: 1rem;
+}
+
+/* Todo el renglon es clicable (el enlace usa stretched-link). */
+.fila-con-enlace {
+  position: relative;
+  cursor: pointer;
+}
+
+.registros__fecha {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+
+.fila-con-enlace:hover .registros__fecha,
+.registros__fecha:focus-visible {
+  color: var(--color-marca);
+  text-decoration: underline;
+}
+
+.pagination {
+  --bs-pagination-active-bg: var(--color-marca);
+  --bs-pagination-active-border-color: var(--color-marca);
+  --bs-pagination-color: var(--color-marca);
+  margin: 0;
+}
+
+.aviso-privacidad {
+  max-width: 48rem;
+  margin: 1.5rem auto 0;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
+}
+
+/* ---------- Detalle (dialogo o pagina) ---------- */
+.detalle {
+  width: min(72rem, 95vw);
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.3);
+}
+
+.detalle::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.detalle__contenido {
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: #fff;
+  border-radius: 1rem;
+}
+
+main > .detalle__contenido {
+  border: 1px solid var(--bs-border-color);
+}
+
+.detalle__encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.detalle__titulo {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.detalle__sub {
+  margin: 0;
+  color: var(--bs-secondary-color);
+}
+
+/* La X solo tiene sentido dentro del dialogo. */
+.detalle__cerrar {
+  display: none;
+}
+
+dialog .detalle__cerrar {
+  display: block;
+}
+
+.detalle__cuerpo {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.detalle__figura {
+  margin: 0;
+  text-align: center;
+}
+
+.detalle__imagen {
+  max-width: 100%;
+  max-height: 72vh;
+  border-radius: 0.75rem;
+  border: 1px solid var(--bs-border-color);
+}
+
+.detalle__sin-imagen {
+  padding: 3rem 1rem;
+  color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.75rem;
+}
+
+.detalle__resultado {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #fff;
+  border-radius: 0.75rem;
+}
+
+.detalle__resultado--cumple { background: var(--color-cumple); }
+.detalle__resultado--falta { background: var(--color-falta); }
+
+.detalle__prendas caption {
+  caption-side: top;
+  font-weight: 700;
+  color: var(--bs-body-color);
+}
+
+.detalle__col-confianza {
+  width: 45%;
+}
+
+.confianza {
+  position: relative;
+  display: inline-block;
+  flex: 1;
+  min-width: 4rem;
+  height: 0.75rem;
+  vertical-align: middle;
+  background: #e9ecef;
+  border-radius: 999px;
+}
+
+.confianza__barra {
+  width: var(--confianza);
+  height: 100%;
+  background: #adb5bd;
+  border-radius: 999px;
+}
+
+.confianza__barra--si {
+  background: var(--color-cumple);
+}
+
+/* Linea vertical donde esta el umbral: lo que pasa de ahi cuenta como detectado. */
+.confianza__umbral {
+  position: absolute;
+  top: -0.25rem;
+  bottom: -0.25rem;
+  left: var(--umbral);
+  width: 2px;
+  background: var(--bs-body-color);
+}
+
+.confianza__texto {
+  display: inline-block;
+  width: 3.25rem;
+  text-align: right;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.875rem;
+}
+
+.detalle__ficha {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.detalle__ficha dt {
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+}
+
+.detalle__ficha dd {
+  margin: 0;
+}
+
+@media (min-width: 992px) {
+  .detalle__cuerpo {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.confianza__fila {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.confianza__texto {
+  flex-shrink: 0;
+}
+
+/* Botones primarios con el color del panel (Bootstrap trae su propio azul). */
+.btn-primary {
+  --bs-btn-bg: var(--color-marca);
+  --bs-btn-border-color: var(--color-marca);
+  --bs-btn-hover-bg: #094a62;
+  --bs-btn-hover-border-color: #094a62;
+  --bs-btn-active-bg: #083f54;
+  --bs-btn-active-border-color: #083f54;
+  --bs-btn-disabled-bg: var(--color-marca);
+  --bs-btn-disabled-border-color: var(--color-marca);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--color-marca);
+  --bs-btn-border-color: var(--color-marca);
+  --bs-btn-hover-bg: var(--color-marca);
+  --bs-btn-hover-border-color: var(--color-marca);
+  --bs-btn-active-bg: var(--color-marca);
+  --bs-btn-active-border-color: var(--color-marca);
+}

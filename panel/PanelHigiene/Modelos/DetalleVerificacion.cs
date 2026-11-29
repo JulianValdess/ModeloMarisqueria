@@ -11,6 +11,11 @@ public class DetalleVerificacion
     public ClasePrenda Clase { get; set; }
     public bool Detectado { get; set; }
 
+    /// <summary>Si el area del empleado exigia esta prenda AL MOMENTO de la verificacion.
+    /// Se guarda (no se recalcula) para que el registro no cambie si despues cambian los
+    /// requisitos del area. Una prenda faltante es Obligatoria y no Detectado.</summary>
+    public bool Obligatoria { get; set; }
+
     /// <summary>Confianza (0 a 1) que reporto el servicio. Si la prenda no se detecto, es que tan
     /// cerca estuvo (puede ser 0). Vacia solo si no se conoce.</summary>
     public decimal? Confianza { get; set; }

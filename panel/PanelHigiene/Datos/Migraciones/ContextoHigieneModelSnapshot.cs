@@ -70,6 +70,9 @@ namespace PanelHigiene.Datos.Migraciones
                     b.Property<bool>("Detectado")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("Obligatoria")
+                        .HasColumnType("bit");
+
                     b.Property<int>("VerificacionId")
                         .HasColumnType("int");
 

@@ -127,6 +127,24 @@ voz el resultado.
 - **Cámara:** solo funciona en `localhost` o con `https`. Si la tablet abre el panel desde otra
   computadora por `http://IP`, el navegador la bloquea.
 
+## Panel: Registros
+
+- Archivos: `Pages/Registros/` (`Index` + `_TablaRegistros`, `Detalle` + `_Detalle`,
+  `FiltroRegistros.cs`) y `wwwroot/js/registros.js`.
+- Lo más reciente primero (`FechaHora` desc, `Id` desc), **20 por página, paginado en el servidor**.
+- **Filtros en la URL** (`desde`, `hasta`, `empleado`, `area`, `resultado` = `cumple`/`no-cumple`,
+  `pagina`); `FiltroRegistros` los aplica igual a la tabla y al CSV. Fechas al revés se acomodan;
+  `hasta` incluye todo ese día.
+- **«Qué faltó»** = detalles con `Obligatoria` y no `Detectado`. `Obligatoria` se guarda en cada
+  detalle al verificar (lo que exigía el área EN ESE MOMENTO); **no se recalcula** con los
+  requisitos actuales, para que el registro no cambie después.
+- **Detalle:** con htmx abre en un `<dialog>`; sin JavaScript es la página `/Registros/Detalle/{id}`.
+  La imagen sale por `?handler=Imagen` (vive fuera de `wwwroot`); `AlmacenEvidencias.RutaCompleta`
+  impide salir de la carpeta de evidencias.
+- **CSV** (`?handler=Csv` + filtros): todo lo filtrado, sin paginar, UTF-8 con BOM (Excel). Las
+  celdas que empiezan con `= + - @` llevan `'` delante para que Excel no las tome como fórmula.
+- Aviso de privacidad al pie: las imágenes son evidencia de cumplimiento, sin reconocimiento facial.
+
 ## Git
 
 - Repositorio privado: `JulianValdess/ModeloMarisqueria` (GitHub personal, no la cuenta de trabajo).
@@ -146,6 +164,6 @@ voz el resultado.
 - Estructura de carpetas, `.gitignore`, `README.md` y este archivo creados.
 - Panel: proyecto `panel/PanelHigiene` (Razor Pages, .NET 10) con entidades, `ContextoHigiene` y
   sembrador. htmx integrado con la pantalla de ejemplo `Empleados`. Layout con menú de las cinco
-  secciones; la Estación ya verifica (cámara, ráfaga, servicio, voz y registro); Registros,
-  Tableros y Áreas son marcadores de posición.
+  secciones; la Estación ya verifica (cámara, ráfaga, servicio, voz y registro) y Registros
+  lista, filtra, pagina, exporta a CSV y abre el detalle; Tableros y Áreas son marcadores de posición.
 - Pendiente: invitar a Maryjose como colaboradora (falta su usuario o correo de GitHub).

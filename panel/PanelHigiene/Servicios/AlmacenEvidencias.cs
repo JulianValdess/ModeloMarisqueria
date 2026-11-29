@@ -26,6 +26,19 @@ public class AlmacenEvidencias(IWebHostEnvironment entorno, Microsoft.Extensions
         return relativa.Replace('\\', '/');
     }
 
+    /// <summary>
+    /// Ruta completa de una imagen guardada, o null si no existe. Revisa que la ruta quede
+    /// DENTRO de la carpeta de evidencias (una ruta como "../../appsettings.json" no pasa).
+    /// </summary>
+    public string? RutaCompleta(string? relativa)
+    {
+        if (string.IsNullOrWhiteSpace(relativa))
+            return null;
+        var raiz = Raiz + Path.DirectorySeparatorChar;
+        var completa = Path.GetFullPath(Path.Combine(raiz, relativa));
+        return completa.StartsWith(raiz, StringComparison.OrdinalIgnoreCase) && File.Exists(completa) ? completa : null;
+    }
+
     /// <summary>Borra una imagen que ya no tiene registro (si fallo el guardado en la base).</summary>
     public void Borrar(string relativa)
     {

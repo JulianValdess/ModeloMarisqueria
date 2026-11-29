@@ -106,6 +106,7 @@ public class IndexModel(
             {
                 Clase = d.Clase,
                 Detectado = d.Detectado,
+                Obligatoria = obligatorias.Contains(d.Clase),
                 Confianza = Math.Round(d.Confianza, 4),
                 CoordenadasCaja = d.Caja is null ? null : JsonSerializer.Serialize(d.Caja),
             }).ToList(),
