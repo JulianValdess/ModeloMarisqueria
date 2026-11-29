@@ -39,7 +39,22 @@ voz el resultado.
 - **No subir a git** los pesos del modelo (`*.pt`), las imágenes del dataset ni las capturas de
   evidencia (ya están en `.gitignore`).
 
+## Git
+
+- Repositorio privado: `JulianValdess/ModeloMarisqueria` (GitHub personal, no la cuenta de trabajo).
+- **No trabajes en `main`.** Antes de cambiar código, crea una rama con el prefijo de la carpeta:
+  `modelo/`, `panel/`, `ia/` (servicio-ia), `movil/` (app-movil) o `docs/`, seguido de un tema
+  corto en minúsculas con guiones (p. ej. `panel/registro-empleado`).
+- Ramas cortas; se integran a `main` con un Pull Request.
+- Un PR que toque algo compartido (README, `data.yaml`, el formato de respuesta del servicio-ia,
+  las clases del modelo) lo revisa la otra persona.
+- Haz commit o push solo cuando se pida.
+- **Sin coautoría de Claude:** los mensajes de commit y de PR NO llevan `Co-Authored-By: Claude`
+  ni la línea «Generated with Claude Code». El autor es solo quien hace el commit.
+- Los pesos se publican como Release de GitHub y el dataset en Mendeley Data (enlaces en el README).
+
 ## Estado
 
 - Estructura de carpetas, `.gitignore`, `README.md` y este archivo creados.
 - Aún no hay código de aplicación.
+- Pendiente: invitar a Maryjose como colaboradora (falta su usuario o correo de GitHub).

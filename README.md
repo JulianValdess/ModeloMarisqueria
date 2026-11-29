@@ -107,6 +107,39 @@ _(Pendiente.)_
 
 _(Pendiente: tablas y columnas, en español.)_
 
+## Cómo trabajamos con git (ramas)
+
+Somos dos personas en carpetas distintas: `modelo/` (dataset y entrenamiento) y el resto
+(`panel/`, `servicio-ia/`, `app-movil/`).
+
+- **`main` siempre funciona.** Nadie trabaja directo en ella.
+- **Una rama por tarea**, con el prefijo de su carpeta:
+
+  | Prefijo | Para | Ejemplo |
+  |---|---|---|
+  | `modelo/` | dataset y entrenamiento | `modelo/entrenamiento-v1` |
+  | `panel/` | panel web | `panel/registro-empleado` |
+  | `ia/` | servicio-ia | `ia/endpoint-verificar` |
+  | `movil/` | app móvil | `movil/pantalla-inicio` |
+  | `docs/` | reporte y evidencias | `docs/reporte-final` |
+
+- **Ramas cortas:** se integran a `main` en días, no en semanas.
+- **Antes de empezar una tarea:**
+
+  ```bash
+  git switch main
+  git pull
+  git switch -c modelo/<tema>
+  ```
+
+- **Al terminar:** se sube la rama (`git push -u origin modelo/<tema>`) y se abre un
+  **Pull Request** a `main`.
+  - Si solo toca su carpeta, lo puede integrar quien lo hizo.
+  - Si toca algo compartido (este README, `data.yaml`, el formato de respuesta del servicio-ia),
+    lo revisa la otra persona antes de integrarlo.
+- **Lo que nos une** es el contrato entre el modelo y el servicio: las clases (`gorra`,
+  `cubrebocas`, `mandil`) y el formato del `.pt`. Cualquier cambio ahí se avisa en el PR.
+
 ## Archivos grandes: pesos y dataset
 
 Los pesos del modelo, el dataset y las capturas de evidencia **no viven en git** (ver
