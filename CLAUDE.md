@@ -33,6 +33,8 @@ voz el resultado.
   (`detectar_cuadros` → mejor caja por prenda y cuadro) y pasan por la misma `rafaga.combinar`.
 - **El contrato con el panel es el JSON de `POST /detectar`** (ver `servicio-ia/README.md`):
   no cambies su forma sin avisar, porque el panel depende de ella.
+- `obligatorias` (opcional, campo repetido) son las prendas que exige el área: solo cambian la
+  franja de la imagen anotada, para que la evidencia diga lo mismo que el registro del panel.
 - **Ráfaga:** una prenda queda detectada si se vio (confianza ≥ umbral) en MÁS de la mitad de los
   cuadros; la confianza es el promedio de esos cuadros.
 - **Umbral 0.5 por defecto y conviene alto:** un falso «sí trae cubrebocas» es mucho peor que

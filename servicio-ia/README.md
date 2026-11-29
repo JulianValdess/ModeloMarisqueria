@@ -73,6 +73,11 @@ Multipart con:
 
 - `imagenes`: uno o varios archivos de imagen (JPEG, PNG…). Varios = una ráfaga.
 - `umbral` _(opcional)_: entre 0 y 1; si no se manda, el de la configuración.
+- `obligatorias` _(opcional, se repite el campo)_: las prendas que exige el área del empleado,
+  p. ej. `gorra` y `mandil` en Servicio a mesas. **Solo cambia la franja de la imagen anotada**,
+  para que la evidencia diga lo mismo que el registro del panel. La respuesta sigue trayendo las
+  tres prendas. Si no se manda el campo, cuentan las tres; con un solo valor vacío, ninguna.
+  Una prenda desconocida da **400**.
 
 ```bash
 curl -F "imagenes=@foto1.jpg" -F "imagenes=@foto2.jpg" -F "imagenes=@foto3.jpg" -F "umbral=0.6" http://localhost:8000/detectar
@@ -97,7 +102,8 @@ Respuesta:
 - `detecciones` trae **siempre las tres prendas**, en ese orden.
 - `caja` es `[x1, y1, x2, y2]` en píxeles de la imagen anotada; `null` si no se detectó.
 - `imagen_anotada_base64` es un JPEG con una caja verde por prenda detectada y una franja arriba:
-  verde «COMPLETO» o roja «FALTA: …». El panel la guarda como evidencia.
+  verde «COMPLETO» o roja «FALTA: …», contando solo las `obligatorias`. El panel la guarda como
+  evidencia.
 - Errores: **400** si un archivo no es imagen o son demasiadas; **422** si falta `imagenes` o el
   umbral está fuera de rango; **503** si el modelo no se cargó.
 

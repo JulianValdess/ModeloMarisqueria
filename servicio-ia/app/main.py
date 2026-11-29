@@ -15,7 +15,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import rafaga
-from app.configuracion import Configuracion
+from app.configuracion import CLASES, Configuracion
 from app.detector_simulado import DetectorSimulado
 from app.detector_yolo import DetectorYolo, ErrorModelo
 from app.esquemas import Deteccion, RespuestaDeteccion, RespuestaSalud
@@ -75,12 +75,21 @@ def crear_app(config: Configuracion | None = None) -> FastAPI:
     async def detectar(
         imagenes: Annotated[list[UploadFile], File(description="Uno o varios cuadros de la camara")],
         umbral: Annotated[float | None, Form(gt=0, lt=1, description="Opcional; por defecto el de la configuracion")] = None,
+        obligatorias: Annotated[list[str] | None, Form(
+            description="Opcional: prendas que exige el area (se repite el campo). Solo cambian la franja "
+                        "de la imagen anotada. Sin el campo = las tres; un solo valor vacio = ninguna.")] = None,
     ) -> RespuestaDeteccion:
         detector = app.state.detector
         if detector is None:
             raise HTTPException(503, f"El modelo no esta disponible: {app.state.error_modelo}")
         if len(imagenes) > config.max_imagenes:
             raise HTTPException(400, f"Se aceptan hasta {config.max_imagenes} imagenes por peticion.")
+        if obligatorias is not None:
+            obligatorias = [o.strip() for o in obligatorias if o.strip()]
+            desconocidas = [o for o in obligatorias if o not in CLASES]
+            if desconocidas:
+                raise HTTPException(400, f"Prendas desconocidas en 'obligatorias': {desconocidas}. "
+                                         f"Validas: {list(CLASES)}.")
 
         try:
             cuadros_img = [leer_imagen(await f.read(), f.filename or "sin nombre") for f in imagenes]
@@ -91,7 +100,7 @@ def crear_app(config: Configuracion | None = None) -> FastAPI:
         cuadros = detector.detectar_cuadros(cuadros_img)
         resultado = rafaga.combinar(cuadros, umbral_usado)
 
-        anotada = anotar(cuadros_img[resultado.indice_mejor_cuadro], resultado.prendas)
+        anotada = anotar(cuadros_img[resultado.indice_mejor_cuadro], resultado.prendas, obligatorias)
         return RespuestaDeteccion(
             version_modelo=detector.version,
             umbral=umbral_usado,
