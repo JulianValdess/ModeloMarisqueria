@@ -1,0 +1,104 @@
+# =========================================================
+# ModeloMarisqueria — .gitignore (.NET + Python + Flutter)
+# =========================================================
+
+# ---------- Sistema operativo / editores ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vs/
+.vscode/
+.idea/
+*.swp
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ---------- Secretos y configuracion local ----------
+.env
+.env.*
+!.env.ejemplo
+appsettings.Development.json
+appsettings.Local.json
+*.pfx
+*.key
+
+# ---------- .NET (panel/) ----------
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+TestResults/
+*.nupkg
+*.snupkg
+packages/
+publish/
+*.db
+*.mdf
+*.ldf
+
+# ---------- Python (servicio-ia/, modelo/) ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# ---------- Flutter / Dart (app-movil/) ----------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+app-movil/build/
+app-movil/android/.gradle/
+app-movil/android/local.properties
+app-movil/android/key.properties
+app-movil/android/app/debug/
+app-movil/android/app/profile/
+app-movil/android/app/release/
+*.jks
+*.keystore
+*.apk
+*.aab
+*.iml
+
+# ---------- Modelo YOLO: pesos y resultados ----------
+*.pt
+*.pth
+*.onnx
+*.engine
+*.tflite
+modelo/runs/
+runs/
+wandb/
+
+# ---------- Dataset: imagenes y etiquetas ----------
+modelo/dataset/
+modelo/datasets/
+modelo/**/*.jpg
+modelo/**/*.jpeg
+modelo/**/*.png
+modelo/**/*.bmp
+modelo/**/*.webp
+*.cache
+
+# ---------- Capturas de evidencia (fotos de empleados) ----------
+capturas/
+**/capturas/
+panel/**/wwwroot/evidencias/
+servicio-ia/capturas/
+docs/evidencias/*
+!docs/evidencias/.gitkeep
