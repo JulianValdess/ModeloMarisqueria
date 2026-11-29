@@ -100,6 +100,33 @@ voz el resultado.
   - En horizontal (laptop) va en dos columnas: cámara a la izquierda, captura a la derecha.
 - Textos de la interfaz en español, de **usted**, con acentos.
 
+## Panel: Estación (flujo de verificación)
+
+- Archivos: `Pages/Estacion/Index.cshtml(.cs)`, `wwwroot/js/estacion.js`, `Servicios/`.
+- **Flujo:** número con teclado en pantalla → `GET ?handler=Empleado&numero=` → cámara con guía de
+  la cadera para arriba → cuenta regresiva de 3 s → ráfaga de 5 cuadros en 2 s (recortados a 3:4,
+  igual que la vista previa) → `POST ?handler=Verificar` → resultado a pantalla completa y voz →
+  a los 5 s, de vuelta al inicio.
+- **El navegador NO llama al servicio de Python.** Manda los cuadros al panel; el panel llama a
+  `POST /detectar` (`ServicioDeteccion`), cruza con `RequisitosArea` (`EvaluadorCumplimiento`, solo
+  las prendas **obligatorias** del área) y guarda. Así nadie puede registrar un «cumplió» falso.
+- El panel le manda al servicio las prendas obligatorias del área (campo `obligatorias`) para que
+  la franja de la imagen anotada diga lo mismo que el registro.
+- **Si el servicio no responde, responde con error o con algo incompleto: 503 y NO se guarda
+  nada** (ni registro ni foto). Nunca se registra un cumplimiento sin verificarlo.
+- Se guarda la **imagen ANOTADA** que devuelve el servicio, en la carpeta `evidencias/` del panel
+  (`Estacion:CarpetaEvidencias`, fuera de `wwwroot`, no va a git), con la ruta relativa en
+  `Verificaciones.RutaImagenAnotada`. Si falla la base, se borra la foto.
+- También se guardan `VersionModelo`, `UmbralUsado` y `CuadrosEvaluados` (del servicio) y el
+  `Dispositivo`. Este último sale de `?dispositivo=Tablet cocina`, que se recuerda en el navegador,
+  o de `Estacion:Dispositivo` en `appsettings.json`.
+- **URL del servicio** en `appsettings.json` → `ServicioIa:Url` (por omisión `http://localhost:8000`).
+- **Voz:** `speechSynthesis` en es-MX. La primera frase (muda) se dice dentro del gesto de
+  Confirmar, para que el navegador permita las siguientes. Mensajes: «Nombre, equipo completo, puede
+  pasar» / «Nombre, falta gorra y cubrebocas».
+- **Cámara:** solo funciona en `localhost` o con `https`. Si la tablet abre el panel desde otra
+  computadora por `http://IP`, el navegador la bloquea.
+
 ## Git
 
 - Repositorio privado: `JulianValdess/ModeloMarisqueria` (GitHub personal, no la cuenta de trabajo).
@@ -119,5 +146,6 @@ voz el resultado.
 - Estructura de carpetas, `.gitignore`, `README.md` y este archivo creados.
 - Panel: proyecto `panel/PanelHigiene` (Razor Pages, .NET 10) con entidades, `ContextoHigiene` y
   sembrador. htmx integrado con la pantalla de ejemplo `Empleados`. Layout con menú de las cinco
-  secciones; Estación, Registros, Tableros y Áreas son marcadores de posición.
+  secciones; la Estación ya verifica (cámara, ráfaga, servicio, voz y registro); Registros,
+  Tableros y Áreas son marcadores de posición.
 - Pendiente: invitar a Maryjose como colaboradora (falta su usuario o correo de GitHub).

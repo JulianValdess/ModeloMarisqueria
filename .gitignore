@@ -114,7 +114,7 @@ modelo/**/*.7z
 # ---------- Capturas de evidencia (fotos de empleados) ----------
 capturas/
 **/capturas/
-panel/**/wwwroot/evidencias/
+panel/**/evidencias/
 servicio-ia/capturas/
 docs/evidencias/*
 !docs/evidencias/.gitkeep

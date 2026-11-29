@@ -11,11 +11,12 @@ public class DetalleVerificacion
     public ClasePrenda Clase { get; set; }
     public bool Detectado { get; set; }
 
-    /// <summary>Confianza del modelo (0 a 1). Vacia si el modelo no encontro la prenda.</summary>
+    /// <summary>Confianza (0 a 1) que reporto el servicio. Si la prenda no se detecto, es que tan
+    /// cerca estuvo (puede ser 0). Vacia solo si no se conoce.</summary>
     public decimal? Confianza { get; set; }
 
-    /// <summary>Caja de la deteccion en JSON, p. ej. {"x1":10,"y1":20,"x2":110,"y2":90}.
-    /// Vacia si no se detecto.</summary>
+    /// <summary>Caja de la deteccion en JSON, tal como la da el servicio: [x1, y1, x2, y2] en
+    /// pixeles de la imagen anotada. Vacia si no se detecto.</summary>
     public string? CoordenadasCaja { get; set; }
 
     public Verificacion? Verificacion { get; set; }

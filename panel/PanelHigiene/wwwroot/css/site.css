@@ -165,6 +165,7 @@ h1 {
   color: var(--bs-secondary-color);
 }
 
+
 /* =========================================================
    Estacion: tablet o laptop a la entrada de la cocina.
    La lee alguien PARADO a un metro: letra muy grande,
@@ -180,16 +181,19 @@ h1 {
 
 .modo-estacion main {
   max-width: none;
-  padding-block: 1.5rem;
+  padding-block: 1.25rem;
 }
 
 .estacion {
-  display: grid;
-  gap: 1.25rem;
   max-width: 56rem;
   margin-inline: auto;
   font-size: var(--estacion-letra);
   text-align: center;
+}
+
+.estacion__paso {
+  display: grid;
+  gap: 1.25rem;
 }
 
 .estacion__titulo {
@@ -223,30 +227,13 @@ h1 {
   border-radius: 50%;
 }
 
-.estacion__camara {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.5rem;
-  aspect-ratio: 3 / 4; /* vertical, como la tablet */
-  height: 40vh; /* el ancho sale del alto, para que siempre quepa en la pantalla */
-  max-width: 100%;
-  margin-inline: auto;
-  padding: 1rem;
-  font-size: 0.8em;
-  color: #adb5bd;
-  background: #212529;
-  border-radius: 1.5rem;
-}
-
-.icono--estacion {
-  width: 5rem;
-  height: 5rem;
-}
-
+/* ---------- Paso 1: numero y teclado ---------- */
 .estacion__captura {
   display: grid;
   gap: 0.75rem;
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
 }
 
 .estacion__etiqueta {
@@ -255,51 +242,331 @@ h1 {
 
 .estacion__numero {
   width: 100%;
-  padding: 0.25em 0.5em;
+  padding: 0.1em 0.4em;
   font-family: var(--bs-font-monospace);
-  font-size: clamp(3rem, 7vmax, 6rem);
+  font-size: clamp(3rem, 6.5vmax, 5.5rem);
   font-weight: 700;
   letter-spacing: 0.15em;
   text-align: center;
   background: #fff;
   border: 3px solid var(--bs-border-color);
   border-radius: 1rem;
+  caret-color: var(--color-marca);
 }
 
-.estacion__boton {
-  --bs-btn-bg: var(--color-marca);
-  --bs-btn-border-color: var(--color-marca);
-  --bs-btn-hover-bg: #094a62;
-  --bs-btn-hover-border-color: #094a62;
-  --bs-btn-disabled-bg: var(--color-marca);
-  --bs-btn-disabled-border-color: var(--color-marca);
-  min-height: 5rem; /* objetivo tactil grande */
-  font-size: inherit;
-  font-weight: 800;
+.estacion__numero:focus {
+  outline: none;
+  border-color: var(--color-marca);
+}
+
+.estacion__visor {
+  position: relative;
+}
+
+/* Tapa el recuadro del numero mientras se lee; al tocar una tecla desaparece. */
+.estacion__mensaje {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0.25em 0.75em;
+  font-size: clamp(1rem, 1.9vmax, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+  background: var(--color-falta);
   border-radius: 1rem;
 }
 
-.estacion__aviso {
+.teclado {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.teclado__tecla {
+  min-height: clamp(4.5rem, 8.5vh, 6rem); /* objetivo tactil grande */
+  font-family: var(--bs-font-monospace);
+  font-size: clamp(2rem, 4vmax, 3rem);
+  font-weight: 700;
+  color: var(--bs-body-color);
+  background: #fff;
+  border: 2px solid var(--bs-border-color);
+  border-radius: 1rem;
+  touch-action: manipulation; /* sin zoom por doble toque */
+}
+
+.teclado__tecla:active {
+  background: #e9ecef;
+  transform: scale(0.97);
+}
+
+.teclado__tecla:focus-visible {
+  outline: 4px solid var(--color-marca);
+  outline-offset: 2px;
+}
+
+.teclado__tecla--borrar {
+  background: #e9ecef;
+}
+
+.teclado__tecla--confirmar {
+  color: #fff;
+  background: var(--color-cumple);
+  border-color: var(--color-cumple);
+}
+
+.teclado__tecla--confirmar:active {
+  background: #146c43;
+}
+
+.icono--tecla {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ---------- Paso 2: camara ---------- */
+.estacion__empleado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: left;
+}
+
+.estacion__empleado .icono {
+  color: var(--color-marca);
+}
+
+.estacion__nombre {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.3em;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.estacion__area {
+  margin: 0;
   color: var(--bs-secondary-color);
 }
 
-/* Laptop o tablet acostada: camara a la izquierda, captura a la derecha. */
+.camara {
+  position: relative;
+  aspect-ratio: 3 / 4; /* vertical, como la tablet */
+  height: 55vh;        /* el ancho sale del alto, para que siempre quepa */
+  max-width: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  background: #212529;
+  border-radius: 1.5rem;
+}
+
+.camara__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;   /* mismo recorte 3:4 que se envia */
+  transform: scaleX(-1); /* como espejo, para que la persona se acomode facil */
+}
+
+.camara__guia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-dasharray: 14 10;
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.8));
+  pointer-events: none;
+}
+
+.camara__indicacion {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 0.5em;
+  font-size: 0.7em;
+  font-weight: 700;
+  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.camara__cuenta {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(8rem, 18vmax, 14rem);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 0 1.5rem rgb(0 0 0 / 0.8);
+}
+
+.camara__destello {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+}
+
+.camara__destello--activo {
+  animation: destello 0.2s ease-out;
+}
+
+@keyframes destello {
+  from { opacity: 0.7; }
+  to { opacity: 0; }
+}
+
+.estacion__estado {
+  margin: 0;
+  font-weight: 700;
+}
+
+.estacion__secundario {
+  justify-self: center;
+  min-width: 14rem;
+  min-height: 4rem;
+  font-size: 0.8em;
+  border-radius: 1rem;
+}
+
+/* ---------- Resultado y error: pantalla completa ---------- */
+.resultado {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  color: #fff;
+  text-align: center;
+  overflow-y: auto;
+}
+
+.resultado--cumple { background: var(--color-cumple); }
+.resultado--falta { background: var(--color-falta); }
+.resultado--error { background: #9a3412; } /* naranja oscuro: no es ni cumple ni falta */
+
+.resultado__contenido {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.resultado__icono {
+  width: clamp(6rem, 14vmax, 10rem);
+  height: clamp(6rem, 14vmax, 10rem);
+  fill: none;
+  stroke: currentColor;
+}
+
+.resultado__nombre {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.5vmax, 3rem);
+  font-weight: 700;
+}
+
+.resultado__titulo {
+  margin: 0;
+  font-size: clamp(3rem, 8vmax, 6.5rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.resultado__detalle {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vmax, 3.25rem);
+  font-weight: 700;
+}
+
+.resultado__imagen {
+  max-height: 30vh;
+  max-width: 100%;
+  border: 4px solid rgb(255 255 255 / 0.85);
+  border-radius: 1rem;
+}
+
+.resultado__imagen:not([src]) {
+  display: none;
+}
+
+.resultado__siguiente {
+  margin: 0;
+  font-size: clamp(1.1rem, 2vmax, 1.5rem);
+  opacity: 0.9;
+}
+
+.resultado__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.resultado__acciones .btn {
+  min-height: 4.5rem;
+  padding-inline: 2rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  border-radius: 1rem;
+}
+
+/* ---------- Laptop o tablet acostada: dos columnas ---------- */
 @media (orientation: landscape) and (min-width: 992px) {
   .estacion {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
     max-width: 80rem;
   }
 
-  .estacion__titulo,
-  .estacion__pasos,
-  .estacion__aviso {
-    grid-column: 1 / -1;
+  /* Paso 1: titulo y numero a la izquierda, teclado a la derecha. */
+  #paso-numero {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    column-gap: 3rem;
   }
 
-  .estacion__camara {
-    height: 60vh;
+  #paso-numero .estacion__titulo,
+  #paso-numero .estacion__pasos {
+    grid-column: 1;
+  }
+
+  #paso-numero .estacion__captura {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  #paso-numero .estacion__pasos {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-self: center;
+  }
+
+  /* Paso 2: camara a la izquierda, datos a la derecha. */
+  .estacion__paso--camara {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 3rem;
+  }
+
+  .estacion__paso--camara .camara {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    height: 72vh;
+  }
+
+  .resultado__contenido {
+    grid-template-columns: auto auto;
+    column-gap: 3rem;
+    text-align: left;
+    justify-items: start;
+  }
+
+  .resultado__imagen {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    max-height: 70vh;
   }
 }
