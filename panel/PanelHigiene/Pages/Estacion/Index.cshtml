@@ -1,0 +1,32 @@
+@page
+@{
+    ViewData["Title"] = "Estación";
+    // Letra grande y acomodo para tablet en vertical (ver .modo-estacion en site.css).
+    ViewData["ClaseCuerpo"] = "modo-estacion";
+}
+
+@* Marcador de posicion: aqui ira la camara, la rafaga de cuadros y la voz, con JavaScript propio
+   (en esta pantalla NO se usa htmx para el flujo de captura; ver CLAUDE.md). *@
+<section class="estacion" aria-labelledby="estacion-titulo">
+    <h1 id="estacion-titulo" class="estacion__titulo">Verificación de equipo</h1>
+
+    <ol class="estacion__pasos">
+        <li>Escriba su número</li>
+        <li>Mírese a la cámara</li>
+        <li>Escuche el resultado</li>
+    </ol>
+
+    <div class="estacion__camara" role="img" aria-label="Aquí se verá la cámara">
+        @Html.Icono("camera", "icono icono--estacion")
+        <span>Aquí se verá la cámara</span>
+    </div>
+
+    <div class="estacion__captura">
+        <label for="numero" class="estacion__etiqueta">Número de empleado</label>
+        <input id="numero" class="estacion__numero" inputmode="numeric" autocomplete="off"
+               placeholder="0000" disabled />
+        <button type="button" class="btn btn-primary estacion__boton" disabled>Verificar</button>
+    </div>
+
+    <p class="estacion__aviso">Esta pantalla todavía está en construcción.</p>
+</section>

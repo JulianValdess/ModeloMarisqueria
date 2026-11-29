@@ -76,6 +76,30 @@ voz el resultado.
   cámara, ráfaga de cuadros y síntesis de voz, que requieren JavaScript. htmx ahí se limita, si
   acaso, a mostrar el resultado final.
 
+## Panel: estilos y vistas
+
+- **NO se usa nada de los kits del hospital** (BELDesign, kit BEL / BELDS, su CSS, JS, tokens,
+  sprite ni logotipo). Son software propietario del Sanatorio Español: su licencia prohíbe usarlos
+  fuera de él sin autorización por escrito. Tampoco nada de BELAUTH.
+- **Base: Bootstrap 5.3.3** (MIT), local en `wwwroot/lib/bootstrap`. Usar sus clases antes de
+  escribir CSS propio.
+- **Fuentes e iconos libres**, locales y con su licencia junto a los archivos (detalle y cómo
+  agregar un icono en `wwwroot/lib/LEEME.md`):
+  - Mulish (interfaz) y JetBrains Mono (números), SIL OFL, en `wwwroot/lib/fuentes`.
+  - Iconos Lucide (ISC) en el sprite `wwwroot/lib/lucide/iconos.svg`, solo los que se usan.
+    En una vista: `@Html.Icono("camera")` (`Vistas/Iconos.cs`).
+- **CSS propio** solo en `wwwroot/css/site.css`, para lo que Bootstrap no trae. Colores en
+  variables de `:root` (`--color-marca`, `--color-cumple`, `--color-falta`).
+- **Menú:** las secciones (Estación, Registros, Tableros, Empleados, Áreas) salen de
+  `Vistas/Secciones.cs`. Una sección nueva se agrega ahí y aparece en el menú y en el inicio.
+- Sección sin construir: `<partial name="_MarcadorPosicion" model="@("lo que tendrá")" />`.
+- **Estación** (`Pages/Estacion`): la página pone `ViewData["ClaseCuerpo"] = "modo-estacion"`.
+  - La lee alguien **parado a un metro**: letra muy grande (título ~58 px, texto ~33 px y número
+    ~90 px en una tablet de 800×1280), pocos elementos y botones de al menos 5rem de alto.
+  - En **vertical** todo va apilado y debe caber sin desplazarse en 800×1280.
+  - En horizontal (laptop) va en dos columnas: cámara a la izquierda, captura a la derecha.
+- Textos de la interfaz en español, de **usted**, con acentos.
+
 ## Git
 
 - Repositorio privado: `JulianValdess/ModeloMarisqueria` (GitHub personal, no la cuenta de trabajo).
@@ -94,5 +118,6 @@ voz el resultado.
 
 - Estructura de carpetas, `.gitignore`, `README.md` y este archivo creados.
 - Panel: proyecto `panel/PanelHigiene` (Razor Pages, .NET 10) con entidades, `ContextoHigiene` y
-  sembrador. htmx integrado con la pantalla de ejemplo `Empleados`.
+  sembrador. htmx integrado con la pantalla de ejemplo `Empleados`. Layout con menú de las cinco
+  secciones; Estación, Registros, Tableros y Áreas son marcadores de posición.
 - Pendiente: invitar a Maryjose como colaboradora (falta su usuario o correo de GitHub).

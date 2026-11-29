@@ -43,8 +43,11 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .eggs/
-dist/
-build/
+# Solo en las carpetas de Python: en el panel, wwwroot/lib/*/dist SI va a git.
+servicio-ia/dist/
+servicio-ia/build/
+modelo/dist/
+modelo/build/
 .venv/
 venv/
 env/

@@ -1,54 +1,62 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="es-MX">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PanelHigiene</title>
+    <title>@ViewData["Title"] · Panel de Higiene</title>
     <script type="importmap"></script>
+    @* Todo se sirve desde wwwroot (sin CDN): el panel debe funcionar sin internet. *@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/PanelHigiene.styles.css" asp-append-version="true" />
 </head>
-<body>
+@{
+    // Pagina actual, para marcar su seccion en el menu.
+    var paginaActual = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    bool EsActual(string pagina) =>
+        paginaActual.StartsWith(pagina[..pagina.LastIndexOf('/')], StringComparison.OrdinalIgnoreCase);
+}
+<body class="@ViewData["ClaseCuerpo"]">
+    <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">PanelHigiene</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg bg-white border-bottom" aria-label="Menú principal">
+            <div class="container-fluid">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-page="/Index">
+                    @Html.Icono("shield-check", "icono icono--marca")
+                    <span>Panel de Higiene</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                        aria-controls="menu" aria-expanded="false" aria-label="Abrir el menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Empleados/Index">Empleados</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="menu">
+                    <ul class="navbar-nav ms-auto">
+                        @foreach (var s in Secciones.Todas)
+                        {
+                            var actual = EsActual(s.Pagina);
+                            <li class="nav-item">
+                                <a class="nav-link menu__enlace @(actual ? "active" : "")" asp-page="@s.Pagina"
+                                   aria-current="@(actual ? "page" : null)">
+                                    @Html.Icono(s.Icono)
+                                    <span>@s.Titulo</span>
+                                </a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - PanelHigiene - <a asp-area="" asp-page="/Privacy">Privacy</a>
-        </div>
+    <main id="contenido" class="container-xl py-4">
+        @RenderBody()
+    </main>
+
+    <footer class="pie border-top text-body-secondary">
+        <div class="container-xl">Proyecto escolar · Práctica final de IA</div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    @* htmx se sirve desde wwwroot (sin CDN): el panel debe funcionar sin internet. *@
     <script src="~/lib/htmx/htmx.min.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 

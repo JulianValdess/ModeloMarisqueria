@@ -1,31 +1,305 @@
-html {
-  font-size: 14px;
+/* =========================================================
+   Panel de Higiene — estilos propios sobre Bootstrap 5.
+   Aqui va solo lo que Bootstrap no trae: fuentes, iconos,
+   menu, marcador de posicion, inicio y la pantalla de Estacion.
+   ========================================================= */
+
+/* ---------- Fuentes (locales, licencia OFL: ver lib/fuentes) ---------- */
+@font-face {
+  font-family: "Mulish";
+  src: url("../lib/fuentes/mulish-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../lib/fuentes/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+:root {
+  --bs-body-font-family: "Mulish", system-ui, sans-serif;
+  --bs-font-monospace: "JetBrains Mono", ui-monospace, monospace;
+  --bs-body-bg: #f6f8fa;
+  --color-marca: #0b5d7a;     /* azul petroleo: mar, limpieza */
+  --color-cumple: #198754;    /* verde de Bootstrap */
+  --color-falta: #dc3545;     /* rojo de Bootstrap */
 }
 
 body {
-  margin-bottom: 60px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+main {
+  flex: 1;
+}
+
+h1 {
+  font-weight: 800;
+}
+
+.btn:focus-visible,
+.form-control:focus {
+  box-shadow: 0 0 0 0.2rem #fff, 0 0 0 0.4rem var(--color-marca);
+}
+
+/* ---------- Iconos (sprite de Lucide) ---------- */
+.icono {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  vertical-align: -0.2em;
+}
+
+.icono--marca {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--color-marca);
+}
+
+.icono--grande {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+/* ---------- Menu ---------- */
+.navbar-brand {
+  font-weight: 800;
+  color: var(--color-marca);
+}
+
+.menu__enlace {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding-inline: 0.75rem !important;
+}
+
+.menu__enlace.active {
+  color: #fff !important;
+  background: var(--color-marca);
+}
+
+.pie {
+  padding-block: 1rem;
+  font-size: 0.875rem;
+}
+
+/* ---------- Marcador de posicion ---------- */
+.marcador {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
   color: var(--bs-secondary-color);
-  text-align: end;
+  background: #fff;
+  border: 2px dashed var(--bs-border-color);
+  border-radius: 1rem;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.marcador__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--bs-body-color);
+}
+
+.marcador__texto {
+  margin: 0;
+  max-width: 40rem;
+}
+
+/* ---------- Inicio ---------- */
+.inicio__resumen {
+  max-width: 48rem;
+  font-size: 1.2rem;
+}
+
+.inicio__secciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin-top: 2rem;
+  list-style: none;
+}
+
+.tarjeta-seccion {
+  display: grid;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 1.5rem;
+  color: inherit;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.tarjeta-seccion:hover,
+.tarjeta-seccion:focus-visible {
+  border-color: var(--color-marca);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.08);
+}
+
+.tarjeta-seccion .icono {
+  color: var(--color-marca);
+}
+
+.tarjeta-seccion__titulo {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.tarjeta-seccion__texto {
+  color: var(--bs-secondary-color);
+}
+
+/* =========================================================
+   Estacion: tablet o laptop a la entrada de la cocina.
+   La lee alguien PARADO a un metro: letra muy grande,
+   pocos elementos y objetivos tactiles enormes.
+   ========================================================= */
+.modo-estacion {
+  --estacion-letra: clamp(1.5rem, 2.6vmax, 2.5rem);
+}
+
+.modo-estacion .pie {
+  display: none; /* nada que distraiga */
+}
+
+.modo-estacion main {
+  max-width: none;
+  padding-block: 1.5rem;
+}
+
+.estacion {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 56rem;
+  margin-inline: auto;
+  font-size: var(--estacion-letra);
+  text-align: center;
+}
+
+.estacion__titulo {
+  margin: 0;
+  font-size: clamp(2.25rem, 4.5vmax, 4rem);
+  line-height: 1.1;
+}
+
+.estacion__pasos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+  font-weight: 700;
+}
+
+.estacion__pasos li::before {
+  counter-increment: paso;
+  content: counter(paso);
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.4em;
+  color: #fff;
+  background: var(--color-marca);
+  border-radius: 50%;
+}
+
+.estacion__camara {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  aspect-ratio: 3 / 4; /* vertical, como la tablet */
+  height: 40vh; /* el ancho sale del alto, para que siempre quepa en la pantalla */
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 1rem;
+  font-size: 0.8em;
+  color: #adb5bd;
+  background: #212529;
+  border-radius: 1.5rem;
+}
+
+.icono--estacion {
+  width: 5rem;
+  height: 5rem;
+}
+
+.estacion__captura {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.estacion__etiqueta {
+  font-weight: 700;
+}
+
+.estacion__numero {
+  width: 100%;
+  padding: 0.25em 0.5em;
+  font-family: var(--bs-font-monospace);
+  font-size: clamp(3rem, 7vmax, 6rem);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-align: center;
+  background: #fff;
+  border: 3px solid var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.estacion__boton {
+  --bs-btn-bg: var(--color-marca);
+  --bs-btn-border-color: var(--color-marca);
+  --bs-btn-hover-bg: #094a62;
+  --bs-btn-hover-border-color: #094a62;
+  --bs-btn-disabled-bg: var(--color-marca);
+  --bs-btn-disabled-border-color: var(--color-marca);
+  min-height: 5rem; /* objetivo tactil grande */
+  font-size: inherit;
+  font-weight: 800;
+  border-radius: 1rem;
+}
+
+.estacion__aviso {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--bs-secondary-color);
+}
+
+/* Laptop o tablet acostada: camara a la izquierda, captura a la derecha. */
+@media (orientation: landscape) and (min-width: 992px) {
+  .estacion {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    max-width: 80rem;
+  }
+
+  .estacion__titulo,
+  .estacion__pasos,
+  .estacion__aviso {
+    grid-column: 1 / -1;
+  }
+
+  .estacion__camara {
+    height: 60vh;
+  }
 }
