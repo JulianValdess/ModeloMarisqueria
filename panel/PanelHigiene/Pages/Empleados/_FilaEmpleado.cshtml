@@ -1,12 +1,13 @@
 @model PanelHigiene.Modelos.Empleado
 @{
-    // La busqueda viaja en la URL para que, sin JavaScript, se regrese a la misma lista.
+    // Los filtros viajan en la URL para que, sin JavaScript, se regrese a la misma lista.
     var buscar = Context.Request.Query["buscar"].FirstOrDefault();
-    var url = Url.Page("Index", "CambiarActivo", new { id = Model.Id, buscar });
+    var estado = Context.Request.Query["estado"].FirstOrDefault();
+    var url = Url.Page("Index", "CambiarActivo", new { id = Model.Id, buscar, estado });
 }
 
-@* Parcial de un renglon: con htmx, el boton reemplaza solo este <tr>. *@
-<tr>
+@* Parcial de un renglon: con htmx, el boton de baja/reactivar reemplaza solo este <tr>. *@
+<tr class="@(Model.Activo ? "" : "fila-inactiva")">
     <td class="font-monospace">@Model.NumeroEmpleado</td>
     <td>@Model.Nombre</td>
     <td>@Model.Puesto</td>
@@ -18,15 +19,22 @@
         }
         else
         {
-            <span class="badge text-bg-secondary">Inactivo</span>
+            <span class="badge text-bg-secondary">Dado de baja</span>
         }
     </td>
     <td class="text-end">
-        <form method="post" action="@url" asp-antiforgery="true"
-              hx-post="@url" hx-target="closest tr" hx-swap="outerHTML">
-            <button type="submit" class="btn btn-sm btn-outline-secondary">
-                @(Model.Activo ? "Desactivar" : "Activar")
-            </button>
-        </form>
+        <div class="acciones-fila">
+            <a asp-page="Editar" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary"
+               aria-label="Editar a @Model.Nombre">Editar</a>
+            @* Baja logica: el empleado no se borra (sus verificaciones lo necesitan); solo deja
+               de poder verificarse en la Estacion. *@
+            <form method="post" action="@url" asp-antiforgery="true"
+                  hx-post="@url" hx-target="closest tr" hx-swap="outerHTML">
+                <button type="submit" class="btn btn-sm @(Model.Activo ? "btn-outline-danger" : "btn-outline-success")"
+                        aria-label="@(Model.Activo ? "Dar de baja" : "Reactivar") a @Model.Nombre">
+                    @(Model.Activo ? "Dar de baja" : "Reactivar")
+                </button>
+            </form>
+        </div>
     </td>
 </tr>

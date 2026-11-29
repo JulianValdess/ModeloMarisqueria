@@ -183,6 +183,27 @@ voz el resultado.
   de ~8px y no se lee.
 - Dentro de `@for`/`@if`, Razor toma `<text>` como etiqueta suya: las `<text>` de SVG van con `@:`.
 
+## Panel: Empleados y Áreas (catálogos)
+
+- **Empleados** (`Pages/Empleados/`): lista con búsqueda y filtro de estado (htmx), alta y edición
+  en una sola página `Editar/{id?}` (sin JavaScript, POST → redirección, aviso con TempData en
+  `_Aviso`), y **baja lógica** («Dar de baja» / «Reactivar» = campo `Activo`). **Nunca se borra un
+  empleado**: sus verificaciones lo necesitan. Un empleado dado de baja no puede verificarse.
+- Validaciones: número solo dígitos (hasta 10) y **único** (se revisa antes de guardar y, si dos
+  guardan a la vez, lo detiene el índice único); nombre, puesto y área obligatorios; solo áreas
+  activas (o la que ya tenía).
+- **Áreas** (`Pages/Areas/`): lista con las tres prendas como casillas grandes que **se guardan al
+  marcarlas** (htmx reemplaza el renglón; sin JavaScript, botón Guardar en `<noscript>`). Alta y
+  edición (nombre, activa, prendas) en `Editar/{id?}`.
+- Reglas de área (en `Area.FijarRequisitos`, una sola vez para las dos pantallas): siempre tres
+  renglones en `RequisitosArea` y **al menos una prenda obligatoria**. Nombre único (sin distinguir
+  mayúsculas). No se desactiva un área con empleados activos.
+- Cambiar los requisitos solo afecta verificaciones nuevas (las viejas guardaron `Obligatoria`).
+- Mensajes que aparecen tras un cambio (guardado / error) van **debajo** de los controles y con su
+  espacio reservado: si empujaran los controles, el siguiente clic caería en otro (igual que en el
+  teclado de la Estación).
+- En los formularios, un campo vacío llega como `null`: normalizar con `?.Trim() ?? ""`.
+
 ## Git
 
 - Repositorio privado: `JulianValdess/ModeloMarisqueria` (GitHub personal, no la cuenta de trabajo).
@@ -201,8 +222,7 @@ voz el resultado.
 
 - Estructura de carpetas, `.gitignore`, `README.md` y este archivo creados.
 - Panel: proyecto `panel/PanelHigiene` (Razor Pages, .NET 10) con entidades, `ContextoHigiene` y
-  sembrador. htmx integrado con la pantalla de ejemplo `Empleados`. Layout con menú de las cinco
-  secciones; la Estación ya verifica (cámara, ráfaga, servicio, voz y registro) y Registros
-  lista, filtra, pagina, exporta a CSV y abre el detalle; Tableros muestra tarjetas y 4 gráficas;
-  Áreas es marcador de posición.
+  sembrador. Las cinco secciones funcionan: Estación (cámara, ráfaga, servicio, voz y registro),
+  Registros (filtros, paginación, CSV y detalle), Tableros (tarjetas, 4 gráficas y por empleado),
+  Empleados (alta, edición y baja lógica) y Áreas (alta, edición y prendas obligatorias).
 - Pendiente: invitar a Maryjose como colaboradora (falta su usuario o correo de GitHub).

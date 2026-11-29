@@ -1,0 +1,54 @@
+@model PanelHigiene.Pages.Areas.FilaArea
+@using PanelHigiene.Modelos
+@{
+    var url = Url.Page("/Areas/Index", "Requisitos", new { id = Model.Id });
+}
+
+@* Parcial de un renglon. Las casillas se guardan solas al cambiarlas (htmx reemplaza este <tr>).
+   Sin JavaScript se usa el boton Guardar, que solo aparece en ese caso (<noscript>). *@
+<tr class="@(Model.Activa ? "" : "fila-inactiva")">
+    <th scope="row">@Model.Nombre</th>
+    <td>
+        @if (Model.Activa)
+        {
+            <span class="badge text-bg-success">Activa</span>
+        }
+        else
+        {
+            <span class="badge text-bg-secondary">Inactiva</span>
+        }
+    </td>
+    <td class="text-end">@Model.EmpleadosActivos</td>
+    <td>
+        <form method="post" action="@url" asp-antiforgery="true" class="requisitos"
+              hx-post="@url" hx-trigger="change" hx-target="closest tr" hx-swap="outerHTML">
+            <fieldset class="requisitos__grupo">
+                <legend class="visually-hidden">Prendas obligatorias en @Model.Nombre</legend>
+                @foreach (var prenda in Enum.GetValues<ClasePrenda>())
+                {
+                    var idCasilla = $"req-{Model.Id}-{prenda}";
+                    <input type="checkbox" class="btn-check" id="@idCasilla" name="obligatorias" value="@prenda"
+                           autocomplete="off" checked="@Model.Obligatorias.Contains(prenda)" />
+                    <label class="btn requisitos__prenda" for="@idCasilla">
+                        @Html.Icono("check", "icono requisitos__marca") @prenda
+                    </label>
+                }
+            </fieldset>
+            <noscript><button type="submit" class="btn btn-sm btn-primary">Guardar</button></noscript>
+            <span class="requisitos__estado" role="status">
+                @if (Model.Error is not null)
+                {
+                    <span class="text-danger fw-semibold">@Model.Error No se guardó.</span>
+                }
+                else if (Model.Guardado)
+                {
+                    <span class="text-success fw-semibold">Guardado</span>
+                }
+            </span>
+        </form>
+    </td>
+    <td class="text-end">
+        <a asp-page="Editar" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary"
+           aria-label="Editar el área @Model.Nombre">Editar</a>
+    </td>
+</tr>

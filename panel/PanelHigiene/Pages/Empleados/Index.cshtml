@@ -4,23 +4,35 @@
     ViewData["Title"] = "Empleados";
 }
 
-<h1>Empleados</h1>
-<p class="text-muted">Ejemplo de la convención de htmx: la tabla se actualiza sola al escribir.</p>
+<div class="encabezado-pagina">
+    <h1>Empleados</h1>
+    <a asp-page="Editar" class="btn btn-primary">+ Nuevo empleado</a>
+</div>
+
+<partial name="_Aviso" />
 
 @* Sin JavaScript: el formulario se envía normal con el botón Buscar (GET ?buscar=...).
-   Con htmx: se envía solo al escribir, reemplaza la tabla y actualiza la URL. *@
-<form method="get" class="row g-2 mb-3" role="search"
+   Con htmx: se envía solo al escribir o al cambiar el estado, reemplaza la tabla y actualiza la URL. *@
+<form method="get" class="filtros" role="search" aria-label="Buscar empleados"
       hx-get="@Url.Page("Index")"
-      hx-trigger="input changed delay:300ms from:#buscar, submit"
+      hx-trigger="input changed delay:300ms from:#buscar, change from:#estado, submit"
       hx-target="#tabla-empleados"
       hx-swap="outerHTML"
       hx-push-url="true">
-    <div class="col-auto">
-        <label for="buscar" class="visually-hidden">Número o nombre</label>
+    <div class="filtros__campo filtros__campo--ancho">
+        <label for="buscar" class="form-label">Buscar</label>
         <input id="buscar" name="buscar" value="@Model.Buscar" class="form-control"
                placeholder="Número o nombre" autocomplete="off" />
     </div>
-    <div class="col-auto">
+    <div class="filtros__campo">
+        <label for="estado" class="form-label">Estado</label>
+        <select id="estado" name="estado" class="form-select">
+            <option value="">Todos</option>
+            <option value="activos" selected="@(Model.Estado == "activos")">Activos</option>
+            <option value="bajas" selected="@(Model.Estado == "bajas")">Dados de baja</option>
+        </select>
+    </div>
+    <div class="filtros__acciones">
         <button type="submit" class="btn btn-primary">Buscar</button>
     </div>
 </form>

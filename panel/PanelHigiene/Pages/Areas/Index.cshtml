@@ -1,8 +1,47 @@
 @page
+@model PanelHigiene.Pages.Areas.IndexModel
 @{
     ViewData["Title"] = "Áreas";
 }
 
-<h1>Áreas</h1>
-<partial name="_MarcadorPosicion"
-         model="@("Aquí estarán las áreas de trabajo y qué prendas exige cada una (por ejemplo, Servicio a mesas no pide cubrebocas).")" />
+<div class="encabezado-pagina">
+    <h1>Áreas</h1>
+    <a asp-page="Editar" class="btn btn-primary">+ Nueva área</a>
+</div>
+
+<partial name="_Aviso" />
+
+<p class="text-body-secondary">
+    Marque qué prendas son <strong>obligatorias</strong> en cada área; el cambio se guarda solo.
+    Cada área debe exigir al menos una. Los cambios aplican a las verificaciones nuevas: las anteriores
+    conservan lo que se exigía en su momento.
+</p>
+
+<div class="registros">
+    @if (Model.Areas.Count == 0)
+    {
+        <p class="registros__vacio">Todavía no hay áreas.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Área</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="text-end">Empleados activos</th>
+                        <th scope="col">Prendas obligatorias</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var area in Model.Areas)
+                    {
+                        <partial name="_FilaArea" model="area" />
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
