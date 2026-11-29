@@ -24,6 +24,23 @@ voz el resultado.
 
 `modelo/` es de otra persona: no lo modifiques salvo que se pida explícitamente.
 
+## Servicio IA (`servicio-ia/`)
+
+- Python **3.13**, FastAPI, ultralytics. Entorno virtual en `servicio-ia/.venv` (no va en git);
+  `requirements.txt` con versiones fijas. Arranque: `uvicorn app.main:app --port 8000`.
+- **Dos modos** con `MODO_SIMULADO` (en `.env`): `true` inventa detecciones coherentes sin modelo;
+  `false` carga `RUTA_MODELO` (`modelos/best.pt`). Los dos detectores tienen la misma interfaz
+  (`detectar_cuadros` → mejor caja por prenda y cuadro) y pasan por la misma `rafaga.combinar`.
+- **El contrato con el panel es el JSON de `POST /detectar`** (ver `servicio-ia/README.md`):
+  no cambies su forma sin avisar, porque el panel depende de ella.
+- **Ráfaga:** una prenda queda detectada si se vio (confianza ≥ umbral) en MÁS de la mitad de los
+  cuadros; la confianza es el promedio de esos cuadros.
+- **Umbral 0.5 por defecto y conviene alto:** un falso «sí trae cubrebocas» es mucho peor que
+  mandar a reintentar.
+- El modelo real valida que sus clases sean exactamente `gorra`, `cubrebocas`, `mandil`; si no,
+  `/salud` da el error y `/detectar` responde 503.
+- Pruebas: `pytest` desde `servicio-ia/`. Las del modo real fabrican un `.pt` con pesos al azar.
+
 ## Reglas
 
 - **Clases del modelo:** exactamente `gorra`, `cubrebocas`, `mandil`. Ni más ni menos, con esos

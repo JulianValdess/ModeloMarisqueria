@@ -1,0 +1,25 @@
+# Servicio IA - versiones fijas (Python 3.13).
+# Instalar:  pip install -r requirements.txt
+
+# API
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+pydantic==2.14.4
+pydantic-settings==2.16.3
+
+# Imagenes
+pillow==13.0.0
+numpy==2.5.5
+
+# Modelo YOLO (solo se usa con MODO_SIMULADO=false, pero se instala siempre).
+# En Windows, torch de PyPI es la version para CPU.
+ultralytics==8.4.221
+torch==2.15.0
+torchvision==0.29.2
+opencv-python==5.1.0.95
+httpx==0.29.0  # lo necesita ultralytics
+
+# Pruebas
+pytest==9.2.0
+httpx2==2.16.2

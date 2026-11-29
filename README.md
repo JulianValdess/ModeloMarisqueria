@@ -56,7 +56,7 @@ _(Pendiente: definir qué papel exacto tiene la app móvil — ¿cámara alterna
 
 - .NET SDK _(versión pendiente)_
 - SQL Server _(edición pendiente)_
-- Python _(versión pendiente)_
+- Python 3.13
 - Flutter SDK _(versión pendiente)_ y Android SDK
 - Cámara web
 
@@ -68,14 +68,19 @@ _(Pendiente: script o migraciones, cadena de conexión.)_
 
 ### 2. servicio-ia
 
+Requiere Python 3.13. Detalle completo en [`servicio-ia/README.md`](servicio-ia/README.md).
+
 ```bash
 cd servicio-ia
-# (pendiente) crear entorno virtual e instalar dependencias
-# (pendiente) colocar los pesos del modelo (*.pt) — no van en git
-# (pendiente) comando para arrancar el servicio
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.ejemplo .env
+uvicorn app.main:app --port 8000
 ```
 
-Puerto: _(pendiente)_
+Puerto: `8000`. Arranca en **modo simulado** (sin modelo). Para el modelo real: `best.pt` en
+`servicio-ia/modelos/` y `MODO_SIMULADO=false` en `.env`.
 
 ### 3. panel
 
@@ -101,7 +106,11 @@ _(Pendiente: cómo se arma el dataset, cómo se entrena y dónde se dejan los pe
 
 ## Endpoints del servicio-ia
 
-_(Pendiente.)_
+- `POST /detectar`: una o varias imágenes (ráfaga) y un umbral opcional. Devuelve qué prendas
+  trae, con confianza, caja y la imagen anotada en base64.
+- `GET /salud`: modo (simulado o real) y versión del modelo cargado.
+
+Forma exacta del JSON y lógica de ráfaga en [`servicio-ia/README.md`](servicio-ia/README.md).
 
 ## Modelo de datos
 
@@ -156,8 +165,8 @@ Los pesos del modelo, el dataset y las capturas de evidencia **no viven en git**
 Cada versión del modelo entrenado se sube como archivo adjunto de un Release
 (`v1.0`, `v1.1`…), con las métricas del entrenamiento en la descripción.
 
-Para usarlos, descargue el `.pt` del Release y colóquelo en `servicio-ia/` _(pendiente: ruta exacta
-y nombre del archivo)_.
+Para usarlos, descargue el `.pt` del Release, guárdelo como `servicio-ia/modelos/best.pt` y ponga
+`MODO_SIMULADO=false` en `servicio-ia/.env`.
 
 ### Dataset: cómo se descarga
 
