@@ -1,0 +1,32 @@
+@model PanelHigiene.Modelos.Empleado
+@{
+    // La busqueda viaja en la URL para que, sin JavaScript, se regrese a la misma lista.
+    var buscar = Context.Request.Query["buscar"].FirstOrDefault();
+    var url = Url.Page("Index", "CambiarActivo", new { id = Model.Id, buscar });
+}
+
+@* Parcial de un renglon: con htmx, el boton reemplaza solo este <tr>. *@
+<tr>
+    <td class="font-monospace">@Model.NumeroEmpleado</td>
+    <td>@Model.Nombre</td>
+    <td>@Model.Puesto</td>
+    <td>@Model.Area?.Nombre</td>
+    <td>
+        @if (Model.Activo)
+        {
+            <span class="badge text-bg-success">Activo</span>
+        }
+        else
+        {
+            <span class="badge text-bg-secondary">Inactivo</span>
+        }
+    </td>
+    <td class="text-end">
+        <form method="post" action="@url" asp-antiforgery="true"
+              hx-post="@url" hx-target="closest tr" hx-swap="outerHTML">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                @(Model.Activo ? "Desactivar" : "Activar")
+            </button>
+        </form>
+    </td>
+</tr>

@@ -49,6 +49,33 @@ voz el resultado.
   datos primero.
 - EF Core 10.0.x: la 11 pide .NET 11, que no está instalado.
 
+## Panel: htmx
+
+- **htmx 2.0.11** servido desde `panel/PanelHigiene/wwwroot/lib/htmx/htmx.min.js` y referenciado en
+  `Pages/Shared/_Layout.cshtml`. **Nunca desde un CDN**: la demostración puede ser en un salón sin
+  internet y el panel se rompería entero. Lo mismo para cualquier otra librería de JS o CSS: se
+  descarga a `wwwroot/lib/` y se sirve desde ahí.
+- **Convención en todas las pantallas:**
+  - Lo que se actualiza solo vive en una **vista parcial** `_Algo.cshtml`, junto a su página.
+  - La página completa pinta esa misma parcial por dentro (`<partial name="_Algo" ... />`), así el
+    HTML es igual venga por htmx o no.
+  - El `PageModel` hereda de `PaginaHtmx` (`Htmx/PaginaHtmx.cs`):
+    - En un GET: `return ParcialOPagina("_Algo", modelo);`, que devuelve la parcial si la petición
+      es de htmx y la página completa si no.
+    - En un POST: `if (EsHtmx) return Partial("_Algo", modelo);` y si no,
+      `return RedirectToPage(...)` (POST → redirección → GET).
+  - La petición de htmx se detecta **por el encabezado `HX-Request: true`** (`Request.EsHtmx()`),
+    salvo `HX-History-Restore-Request: true`, que pide la página completa (botón Atrás).
+  - **Todo debe funcionar con JavaScript deshabilitado:** cada elemento con `hx-get`/`hx-post` es
+    también un `<form>` con `method` y `action` (o un enlace con `href`) que hace lo mismo sin htmx.
+  - Los formularios POST llevan el token antiforgery (`asp-antiforgery="true"` si se escribe
+    `action` a mano); htmx lo envía con los demás campos del formulario.
+- **Ejemplo de referencia:** `Pages/Empleados/` (buscador que se actualiza al escribir y botón
+  Activar/Desactivar por renglón). Copiar de ahí al hacer una pantalla nueva.
+- **Excepción: la pantalla de Estación.** Ahí **NO se usa htmx para el flujo de captura**, porque hay
+  cámara, ráfaga de cuadros y síntesis de voz, que requieren JavaScript. htmx ahí se limita, si
+  acaso, a mostrar el resultado final.
+
 ## Git
 
 - Repositorio privado: `JulianValdess/ModeloMarisqueria` (GitHub personal, no la cuenta de trabajo).
@@ -67,5 +94,5 @@ voz el resultado.
 
 - Estructura de carpetas, `.gitignore`, `README.md` y este archivo creados.
 - Panel: proyecto `panel/PanelHigiene` (Razor Pages, .NET 10) con entidades, `ContextoHigiene` y
-  sembrador. Aún sin pantallas propias.
+  sembrador. htmx integrado con la pantalla de ejemplo `Empleados`.
 - Pendiente: invitar a Maryjose como colaboradora (falta su usuario o correo de GitHub).

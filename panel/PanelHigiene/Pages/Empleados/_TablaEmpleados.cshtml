@@ -1,0 +1,32 @@
+@model List<PanelHigiene.Modelos.Empleado>
+
+@* Parcial: la pinta la pagina completa y tambien la devuelve el manejador cuando pide htmx.
+   El id del contenedor es el destino (hx-target) del buscador. *@
+<div id="tabla-empleados">
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted">No hay empleados que coincidan con la búsqueda.</p>
+    }
+    else
+    {
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Nombre</th>
+                    <th>Puesto</th>
+                    <th>Área</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var empleado in Model)
+                {
+                    <partial name="_FilaEmpleado" model="empleado" />
+                }
+            </tbody>
+        </table>
+        <p class="text-muted small">@Model.Count empleado(s).</p>
+    }
+</div>

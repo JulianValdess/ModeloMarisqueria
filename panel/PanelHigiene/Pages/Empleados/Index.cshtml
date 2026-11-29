@@ -1,0 +1,28 @@
+@page
+@model PanelHigiene.Pages.Empleados.IndexModel
+@{
+    ViewData["Title"] = "Empleados";
+}
+
+<h1>Empleados</h1>
+<p class="text-muted">Ejemplo de la convención de htmx: la tabla se actualiza sola al escribir.</p>
+
+@* Sin JavaScript: el formulario se envía normal con el botón Buscar (GET ?buscar=...).
+   Con htmx: se envía solo al escribir, reemplaza la tabla y actualiza la URL. *@
+<form method="get" class="row g-2 mb-3" role="search"
+      hx-get="@Url.Page("Index")"
+      hx-trigger="input changed delay:300ms from:#buscar, submit"
+      hx-target="#tabla-empleados"
+      hx-swap="outerHTML"
+      hx-push-url="true">
+    <div class="col-auto">
+        <label for="buscar" class="visually-hidden">Número o nombre</label>
+        <input id="buscar" name="buscar" value="@Model.Buscar" class="form-control"
+               placeholder="Número o nombre" autocomplete="off" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+    </div>
+</form>
+
+<partial name="_TablaEmpleados" model="Model.Empleados" />
