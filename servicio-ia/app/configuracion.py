@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Clases del modelo: exactamente estas, en este orden (es el orden de la respuesta).
@@ -35,6 +35,14 @@ class Configuracion(BaseSettings):
 
     # Solo para el modo simulado: semilla fija para repetir resultados (vacia = al azar).
     semilla_simulado: int | None = None
+
+    @field_validator("semilla_simulado", mode="before")
+    @classmethod
+    def _vacia_es_ninguna(cls, valor):
+        # En .env.ejemplo la linea viene como "SEMILLA_SIMULADO=" (vacia = al azar): no es un error.
+        if isinstance(valor, str) and not valor.strip():
+            return None
+        return valor
 
     def ruta_modelo_absoluta(self) -> Path:
         if self.ruta_modelo.is_absolute():
