@@ -54,11 +54,14 @@ _(Pendiente: definir qué papel exacto tiene la app móvil — ¿cámara alterna
 
 ## Requisitos
 
-- .NET SDK _(versión pendiente)_
-- SQL Server _(edición pendiente)_
-- Python _(versión pendiente)_
-- Flutter SDK _(versión pendiente)_ y Android SDK
+- .NET SDK 10
+- SQL Server Express (instancia `.\SQLEXPRESS`)
+- Python 3.13
+- Flutter 3.41+ y Android SDK (Android Studio)
 - Cámara web
+
+**¿PC nueva sin nada instalado?** Siga [`INSTALACION.md`](INSTALACION.md): instalación paso a paso,
+orden de arranque y problemas conocidos.
 
 ## Cómo levantar cada componente
 
@@ -158,7 +161,7 @@ La app **nunca** habla con el servicio de Python: todo pasa por esta API. Docume
 |---|---|
 | `GET /api/empleados/{numeroEmpleado}` | Datos del empleado y las prendas que exige su área |
 | `GET /api/empleados/{numeroEmpleado}/verificaciones?desde=&hasta=&pagina=&tamanoPagina=` | Su historial, paginado |
-| `GET /api/empleados/{numeroEmpleado}/resumen` | Racha de días cumpliendo, cumplimiento del mes y resultado de hoy |
+| `GET /api/empleados/{numeroEmpleado}/resumen` | Racha (días seguidos en que su **última** verificación del día cumplió), cumplimiento del mes y resultado de hoy |
 | `GET /api/supervision/turno-actual?areaId=` | Quién ya pasó el chequeo hoy y quién no |
 | `GET /api/tableros/resumen?desde=&hasta=&areaId=` | Los indicadores de la pantalla de Tableros |
 | `POST /api/verificaciones` | Verifica desde el celular (`numeroEmpleado`, `dispositivo`, `imagenes`): igual que la Estación |
@@ -200,6 +203,41 @@ Somos dos personas en carpetas distintas: `modelo/` (dataset y entrenamiento) y 
     lo revisa la otra persona antes de integrarlo.
 - **Lo que nos une** es el contrato entre el modelo y el servicio: las clases (`gorra`,
   `cubrebocas`, `mandil`) y el formato del `.pt`. Cualquier cambio ahí se avisa en el PR.
+
+### Clonar se hace UNA sola vez; después, `git pull`
+
+No hace falta volver a clonar cuando la otra persona sube cambios. En la carpeta que ya tiene:
+
+```bash
+git switch main
+git pull                 # trae todo lo que ya se integró a main
+```
+
+Si ese día cambió el modelo, además descargue el `.pt` nuevo del Release (ver «Pesos» abajo). Si
+`git pull` se queja de cambios sin guardar, primero haga commit de lo suyo en su rama (o
+`git stash`), y luego vuelva a intentarlo.
+
+### Lista para cuando termine sus cambios (para que el otro solo haga `git pull`)
+
+1. Todo en **su rama** (`modelo/<tema>`, `panel/<tema>`…), nunca directo en `main`.
+2. **Antes de subir**, traiga lo último de `main` a su rama y compruebe que sigue funcionando:
+
+   ```bash
+   git switch main && git pull
+   git switch modelo/<tema>
+   git merge main            # si hay conflictos, se resuelven aquí, en su rama
+   ```
+
+3. Commit con un mensaje que diga qué cambió y por qué, y suba la rama:
+   `git push -u origin modelo/<tema>`.
+4. En GitHub abra el **Pull Request** a `main`, revise que diga «Able to merge» y oprima
+   **Merge pull request** (si toca algo compartido, primero que lo revise la otra persona).
+5. **Archivos grandes fuera de git:** los pesos (`best.pt`) se suben como **Release** nuevo
+   (`v1.0`, `v1.1`…) con sus métricas; el dataset a Mendeley Data. En el PR anote la versión del Release.
+6. Si cambió algo de la instalación (un programa, una versión, un paso, una variable), actualice
+   [`INSTALACION.md`](INSTALACION.md) en el mismo PR.
+7. Avise a la otra persona: «ya está en main». Ella solo hace `git switch main && git pull`.
+8. Borre la rama ya integrada (GitHub ofrece el botón **Delete branch** después del merge).
 
 ## Archivos grandes: pesos y dataset
 

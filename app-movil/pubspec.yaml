@@ -8,12 +8,14 @@ version: 1.0.0+1
 environment:
   sdk: ^3.13.7
 
-# Pocas dependencias y todas oficiales del equipo de Dart/Flutter.
+# Pocas dependencias. Oficiales de Dart/Flutter salvo flutter_tts (MIT).
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:      # textos del sistema en espanol (viene con Flutter)
     sdk: flutter
+  camera: ^0.12.2             # rafaga de fotos para verificar (flutter.dev, BSD-3)
+  flutter_tts: ^4.2.5         # decir el resultado en voz alta (MIT)
   http: ^1.6.0                # llamadas a la API del panel
   shared_preferences: ^2.5.6  # recordar el numero de empleado en el telefono
 
@@ -28,3 +30,5 @@ flutter:
   assets:
     # Configuracion (URL de la API). Ver README.md de app-movil.
     - assets/config.json
+    # Logo del splash (lo genera recursos/logo/generar_recursos.py).
+    - assets/splash/

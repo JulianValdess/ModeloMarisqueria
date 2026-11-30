@@ -1397,3 +1397,32 @@ dialog .detalle__cerrar {
 .requisitos.htmx-request {
   opacity: 0.6;
 }
+
+/* =========================================================
+   Logo de la marisqueria
+   ========================================================= */
+.marca__logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+}
+
+/* Fondo de todo el panel: el contorno del logo en blanco y negro, muy tenue y fijo, para que se
+   note la marca sin estorbar la lectura. Queda DETRAS del contenido (z-index -1) y las tarjetas
+   y tablas son blancas, asi que solo asoma en los huecos. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("../img/fondo-contorno.png") no-repeat center 58% / auto min(78vh, 900px);
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+/* En la impresion no hace falta. */
+@media print {
+  body::before {
+    display: none;
+  }
+}

@@ -1,26 +1,34 @@
 namespace PanelHigiene.Servicios;
 
 /// <summary>
-/// Racha de dias cumpliendo de un empleado.
+/// Racha de dias cumpliendo de un empleado (decision del usuario: que motive a corregir).
 ///
-/// Reglas (las mismas ideas que "dias con incidencia" en Tableros):
-/// - Un dia cuenta como CUMPLIDO si todas sus verificaciones de ese dia cumplieron
-///   (sin incidencias). Un dia con al menos una que no cumplio corta la racha.
+/// Reglas:
+/// - Un dia cuenta como CUMPLIDO si la ULTIMA verificacion de ese dia cumplio. Si en una revision
+///   a media jornada le falto el cubrebocas y se lo puso y volvio a verificarse, el dia cuenta.
+///   Si no lo corrigio, ese dia corta la racha.
+/// - HOY es distinto: si su ultima verificacion de hoy no cumplio, todavia puede corregirlo, asi
+///   que hoy no corta la racha (tampoco la suma). Solo suma cuando cumple.
 /// - Los dias en que no se verifico (descansos, faltas) NO cortan la racha ni la suman:
 ///   no hay turnos en el sistema, asi que no se sabe si ese dia le tocaba.
-/// - Si hoy todavia no se ha verificado, la racha sigue viva desde su ultimo dia verificado.
+///
+/// Ojo: esto es distinto de "dias con incidencia" en Tableros, que cuenta cualquier verificacion
+/// que no cumplio (sirve para supervisar; la racha sirve para motivar).
 /// </summary>
 public static class Racha
 {
-    /// <param name="dias">Dias en que se verifico y si ese dia tuvo incidencia. Puede venir en cualquier orden.</param>
-    public static int DiasSeguidosCumpliendo(IEnumerable<(DateOnly Dia, bool Incidencia)> dias, DateOnly hoy)
+    /// <param name="dias">Dias en que se verifico y si la ultima verificacion de ese dia cumplio. En cualquier orden.</param>
+    public static int DiasSeguidosCumpliendo(IEnumerable<(DateOnly Dia, bool UltimaCumplio)> dias, DateOnly hoy)
     {
         var racha = 0;
-        foreach (var (_, incidencia) in dias.Where(d => d.Dia <= hoy).OrderByDescending(d => d.Dia))
+        foreach (var (dia, ultimaCumplio) in dias.Where(d => d.Dia <= hoy).OrderByDescending(d => d.Dia))
         {
-            if (incidencia)
+            if (ultimaCumplio)
+                racha++;
+            else if (dia == hoy)
+                continue; // hoy aun puede corregirlo: no corta
+            else
                 break;
-            racha++;
         }
         return racha;
     }

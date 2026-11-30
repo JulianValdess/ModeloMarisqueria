@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- La app habla con la API del panel por la red. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Verificar en piso: la rafaga de fotos. Android la pide la primera vez que se abre la camara. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
 
     <!-- usesCleartextTraffic: el panel corre en la red local por http (proyecto escolar, sin
          certificado). Android bloquea http desde la version 9 si no se permite aqui. -->

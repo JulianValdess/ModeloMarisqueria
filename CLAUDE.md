@@ -222,8 +222,11 @@ voz el resultado.
 - JSON en camelCase; enums como texto camelCase (`paso`, `noHaCumplido`, `sinVerificar`); prendas en
   minúscula; fechas y horas locales sin zona. Formulario del POST: `numeroEmpleado`, `dispositivo`
   (por omisión «App móvil») e `imagenes` (de 1 a 10).
-- **Racha** (`Servicios/Racha.cs`): días seguidos en que TODAS sus verificaciones cumplieron; un día
-  con incidencia la corta; los días sin verificar no la cortan ni la suman (no hay turnos).
+- **Racha** (`Servicios/Racha.cs`, decisión del usuario 2026-11-29): días seguidos en que su
+  **ÚLTIMA** verificación del día cumplió (si le faltó algo a media jornada y lo corrigió, el día
+  cuenta). Hoy no la corta aunque su última haya fallado: todavía puede corregirlo. Los días sin
+  verificar no la cortan ni la suman (no hay turnos). Es distinto de «días con incidencia» de
+  Tableros (cualquier fallo cuenta): la racha motiva, Tableros supervisa.
 - **«Turno actual»**: no hay turnos en el sistema; son todos los empleados activos durante el día
   de hoy (la respuesta lo dice en `nota`).
 - La imagen anotada de una verificación: `GET /api/verificaciones/{id}/imagen`.
@@ -233,7 +236,8 @@ voz el resultado.
 - Proyecto `higiene_movil`, applicationId `io.github.julianvaldess.higiene_movil`. **No configurar
   iOS** (no existe la carpeta `ios/`).
 - **Solo habla con la API del panel**, nunca con el servicio de Python.
-- Pocas dependencias, todas oficiales: `http`, `shared_preferences`, `flutter_localizations`. Estado
+- Pocas dependencias: `http`, `shared_preferences`, `flutter_localizations`, `camera` (oficiales) y
+  `flutter_tts` (MIT, la pidió el usuario). Estado
   simple: `Sesion` es un `ChangeNotifier` y `main.dart` escucha con `ListenableBuilder` (sin
   Riverpod ni otros paquetes de estado). Material 3 con el color del panel (`0xFF0B5D7A`), en es-MX.
 - **URL de la API en `assets/config.json`** (`urlApi`, `segundosEspera`), no en el código.
@@ -248,7 +252,42 @@ voz el resultado.
   `flutter analyze` sin avisos y `flutter test` en verde antes de cada commit.
 - Emulador disponible en esta PC: `Medium_Phone_API_37.0` (se arranca con
   `%LOCALAPPDATA%\Android\Sdk\emulator\emulator.exe -avd Medium_Phone_API_37.0`; `flutter emulators
-  --launch` no lo arrancó).
+  --launch` no lo arrancó). **Viene en UTC**: ponerle la zona de la PC con
+  `adb shell cmd alarm set-timezone America/Mexico_City`, o «Hoy/Ayer» no cuadran con el panel (la API
+  manda horas locales sin zona). La cámara del emulador es una escena virtual. Para probar Verificar,
+  dar el permiso con `adb shell pm grant io.github.julianvaldess.higiene_movil android.permission.CAMERA`.
+- Tras compilar, `cd android && ./gradlew --stop`: los procesos de Gradle ocupan ~2 GB y la PC ya se
+  quedó sin memoria una vez con panel + servicio + emulador.
+- **Mi historial = seguimiento personal, no vigilancia**: la racha va primero y en grande; un día sin
+  cumplir se dice «todavía puede cumplir hoy» en color de aviso (tertiary), nunca en rojo de error.
+- **Supervisión**: primero quienes se verificaron y no cumplieron, luego los sin verificar. Lo de
+  30 días es la versión compacta de Tableros; la prenda que más falta solo se resalta si domina (sin
+  empate), igual que en el panel.
+- **Verificar**: la cámara solo se enciende con la pestaña a la vista y se suelta al salir de ella o de
+  la app (`activa` + `WidgetsBindingObserver`). Ráfaga de 5 fotos con `takePicture` repartidas en ~2 s
+  (si la cámara es lenta tarda más); las fotos temporales se borran. Dispositivo: «App móvil · revisó
+  <número de quien usa la app>». Si se corta la conexión A MEDIO ENVÍO, la verificación pudo guardarse
+  (pasó en pruebas): la app lo dice y pide revisar Supervisión antes de repetir.
+- **Voz** (`flutter_tts`): es-MX si existe, si no cualquier español. Sin voz en español instalada,
+  avisa cómo instalarla (Ajustes > Accesibilidad > Texto a voz). El emulador la descarga de internet
+  la primera vez; para una demo sin internet, dejarla instalada antes.
+
+## Logo e instalación
+
+- Logo de la marisquería en `recursos/logo/Logo_Marisqueria.jpeg`. `recursos/logo/generar_recursos.py`
+  (Pillow, con el venv de servicio-ia) genera favicon, logo del menú y **fondo del panel** (contorno en
+  blanco y negro, `img/fondo-contorno.png`, al 7 % de opacidad en `body::before`), y en la app el ícono
+  (clásico y adaptativo) y el splash (`launch_background.xml` y, para Android 12+, `values-v31`).
+- **Splash** (decisión del usuario 2026-11-29): fondo **negro** con la **foto original** (que ya trae
+  fondo negro) y dura **3 s contados desde que Android abre la app**. El nativo cubre la carga y
+  `SplashPantalla` (Flutter, `assets/splash/logo_splash.jpg`, 168 dp, medido para que coincida con el
+  nativo de Android 12+) completa el tiempo; `MainActivity.kt` le da a Dart los ms desde el inicio del
+  proceso por el canal `higiene/arranque`. Medido en release: se quita a los ~3.1 s. Las pruebas
+  pasan `splash: Duration.zero` (es el valor por omisión de `HigieneApp`).
+  Si cambia el logo, se reemplaza el .jpeg y se vuelve a correr el script.
+- **`INSTALACION.md`** es la guía para una PC nueva sin nada instalado. **Regla del usuario: se
+  actualiza en el mismo commit** de cualquier cambio que agregue un programa, versión, paso,
+  configuración, puerto o variable.
 
 ## Git
 
@@ -263,6 +302,10 @@ voz el resultado.
 - **Sin coautoría de Claude:** los mensajes de commit y de PR NO llevan `Co-Authored-By: Claude`
   ni la línea «Generated with Claude Code». El autor es solo quien hace el commit.
 - Los pesos se publican como Release de GitHub y el dataset en Mendeley Data (enlaces en el README).
+- Flujo para compartir (README, «Lista para cuando termine sus cambios»): se clona una vez y luego
+  `git pull` de `main`; cada quien integra su rama a `main` por PR después de `git merge main` en su
+  rama. **Pendiente:** cuando Maryjose termine el modelo, seguir esa lista (PR a `main` + Release
+  con `best.pt`) y actualizar el README (enlaces de Release y Mendeley) e `INSTALACION.md`.
 
 ## Estado
 
@@ -272,6 +315,7 @@ voz el resultado.
   Registros (filtros, paginación, CSV y detalle), Tableros (tarjetas, 4 gráficas y por empleado),
   Empleados (alta, edición y baja lógica) y Áreas (alta, edición y prendas obligatorias).
 - Web API para la app con Swagger (`/swagger`).
-- App móvil: acceso por número (recordado), navegación con Mi historial, Supervisión y Verificar
-  (las tres secciones aún son marcadores de posición).
+- App móvil: acceso por número (recordado); Mi historial (racha, hoy, verificaciones con su imagen),
+  Supervisión (pendientes de hoy, por área y 30 días compactos) y Verificar (cámara, ráfaga, envío,
+  resultado y voz).
 - Maryjose (usuario de GitHub **Mxryz**) ya está invitada como colaboradora; trabaja `modelo/`.

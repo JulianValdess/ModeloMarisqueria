@@ -49,7 +49,7 @@ public record PrendaDto(string Clase, bool Obligatoria, bool Detectada, decimal?
 /// <summary>Resumen de un empleado para la pantalla de inicio de la app.</summary>
 /// <param name="NumeroEmpleado">Su número.</param>
 /// <param name="Nombre">Su nombre.</param>
-/// <param name="RachaDias">Días seguidos cumpliendo. Un día con alguna verificación que no cumplió corta la racha; los días sin verificar no la cortan.</param>
+/// <param name="RachaDias">Días seguidos en que su última verificación del día cumplió. Hoy no la corta aunque haya fallado (aún puede corregirlo); los días sin verificar no la cortan.</param>
 /// <param name="Mes">Cumplimiento del mes en curso.</param>
 /// <param name="Hoy">Cómo va hoy.</param>
 public record ResumenEmpleadoDto(string NumeroEmpleado, string Nombre, int RachaDias, ResumenMesDto Mes, ResumenHoyDto Hoy);

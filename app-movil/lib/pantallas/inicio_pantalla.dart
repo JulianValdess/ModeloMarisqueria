@@ -77,9 +77,10 @@ class _InicioPantallaState extends State<InicioPantalla> {
       body: IndexedStack(
         index: _seccion,
         children: [
-          HistorialPantalla(empleado: empleado),
-          const SupervisionPantalla(),
-          const VerificarPantalla(),
+          HistorialPantalla(sesion: widget.sesion),
+          SupervisionPantalla(api: widget.sesion.api),
+          // La camara solo se enciende mientras esta pestaña esta a la vista.
+          VerificarPantalla(sesion: widget.sesion, activa: _seccion == 2),
         ],
       ),
       bottomNavigationBar: NavigationBar(

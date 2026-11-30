@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores del icono y del splash (el logo se genera con recursos/logo/generar_recursos.py). -->
+<resources>
+    <color name="fondo_icono">#FFFFFF</color>
+    <color name="fondo_splash">#000000</color>
+</resources>

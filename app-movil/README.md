@@ -4,17 +4,53 @@ App Flutter del sistema de verificación de equipo de higiene. **Solo Android.**
 
 Habla **únicamente** con la API del panel (`/api/...`); nunca con el servicio de Python.
 
-## Qué hace (por ahora)
+## Qué hace
 
+- **Splash** de 3 segundos con el logo de la marisquería sobre fondo negro al abrir la app.
 - **Acceso** con el número de empleado, sin contraseña. Lo valida con `GET /api/empleados/{numero}`:
   si no existe o está dado de baja, lo dice y no entra.
 - **Recuerda** al empleado en el teléfono: la próxima vez entra directo (también sin red). Al abrir,
   revisa en segundo plano que el número siga activo. Con **Cerrar sesión** (menú de la esquina) se
   borra.
-- **Navegación inferior:** Mi historial, Supervisión y Verificar (las tres aún en construcción; Mi
-  historial ya muestra quién es y qué prendas le exige su área).
 - **Si la API no responde**, muestra un mensaje claro con la dirección del servidor y un botón para
   intentar de nuevo.
+
+### Mi historial (seguimiento personal, no vigilancia)
+
+- **Racha** de días seguidos cumpliendo, en grande, con un mensaje de ánimo, y el cumplimiento del mes.
+- **Hoy:** «¡Hoy ya pasó el chequeo!», «Hoy le faltó: cubrebocas — todavía puede cumplir hoy» (en
+  color de aviso, no de error) o «Hoy todavía no se verifica».
+- **Sus verificaciones** recientes (fecha, resultado y qué faltó), con «Ver más». Al tocar una se abre
+  la **imagen anotada** en grande (se puede acercar) y la confianza de cada prenda.
+- Se actualiza jalando la lista hacia abajo. Usa `.../resumen` y `.../verificaciones`.
+
+### Supervisión
+
+- Cuántos **ya pasaron** hoy y cuántos están **pendientes**, con filtro por área.
+- **Quiénes todavía no pasan**: primero los que se verificaron y no cumplieron (con qué les faltó y a
+  qué hora), después los que no se han verificado.
+- **Hoy por área** y **últimos 30 días** en versión compacta: cumplimiento total, qué prenda falta más,
+  por área, hora más baja y quiénes tienen menor cumplimiento. Usa `turno-actual` y `tableros/resumen`.
+
+### Verificar (revisión en piso)
+
+Para revisiones aleatorias a media jornada, fuera de la estación fija.
+
+1. Se escribe el **número** de la persona (valida que exista y esté activa).
+2. Se abre la **cámara** (por omisión la de atrás; botón para cambiarla) con una silueta de encuadre.
+3. Cuenta regresiva de 3 y **ráfaga de 5 fotos** en unos 2 segundos.
+4. Se mandan a `POST /api/verificaciones` (el panel llama al servicio de detección, cruza con lo que
+   exige el área y guarda). El dispositivo queda como «App móvil · revisó <número de quien usa la app>».
+5. **Resultado** verde o rojo con lo que falta y la imagen anotada, y **en voz** (`flutter_tts`, es-MX o
+   el español que tenga el teléfono).
+
+- La cámara solo está encendida mientras se usa: se apaga al cambiar de pestaña o al salir de la app.
+- Si se corta la conexión **a medio envío**, la verificación pudo haberse guardado: la app lo dice así
+  y pide revisar Supervisión antes de repetirla.
+- **Voz:** el teléfono necesita una **voz en español instalada** (Ajustes > Accesibilidad > Texto a
+  voz). Si no la tiene, la app lo avisa. Antes de una demostración sin internet, instálela con anticipación.
+- **Hora:** la API manda horas locales sin zona; el teléfono debe estar en la **misma zona horaria**
+  que el panel (en un emulador nuevo suele venir en UTC: cámbiela).
 
 ## Configuración: la dirección del panel
 
@@ -64,10 +100,11 @@ lib/
   configuracion.dart      lee assets/config.json
   sesion.dart             entrar, recordar y cerrar sesion (shared_preferences)
   api/cliente_api.dart    llamadas a la API y errores con mensaje claro (ErrorApi)
-  modelos/empleado.dart
-  pantallas/              acceso, inicio (navegacion) y las tres secciones
+  formato.dart            fechas ("Hoy, 16:33") y textos en espanol
+  modelos/                empleado, historial (resumen, verificaciones) y supervision (turno, tableros)
+  pantallas/              acceso, inicio (navegacion), historial, detalle, supervision, verificar
 test/                     cliente de la API, sesion y pantallas (con una API falsa)
 ```
 
-Dependencias (todas oficiales de Dart/Flutter): `http`, `shared_preferences` y
-`flutter_localizations` (textos del sistema en español).
+Dependencias: `http`, `shared_preferences`, `flutter_localizations` y `camera` (oficiales de
+Dart/Flutter) y `flutter_tts` (MIT).

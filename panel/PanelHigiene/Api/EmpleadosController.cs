@@ -77,9 +77,10 @@ public class EmpleadosController(ContextoHigiene bd) : ControllerBase
 
     /// <summary>Racha de días cumpliendo, cumplimiento del mes y resultado de hoy.</summary>
     /// <remarks>
-    /// Racha: días seguidos (hacia atrás desde hoy) en que todas sus verificaciones cumplieron. Un día
-    /// con alguna que no cumplió la corta; los días en que no se verificó no la cortan ni la suman
-    /// (no hay turnos en el sistema). Si hoy aún no se verifica, la racha sigue viva.
+    /// Racha: días seguidos (hacia atrás desde hoy) en que su **última** verificación del día cumplió.
+    /// Si en una revisión a media jornada le faltó algo y lo corrigió, el día cuenta; si no lo corrigió,
+    /// ese día corta la racha. Hoy no la corta aunque su última haya fallado (todavía puede corregirlo).
+    /// Los días en que no se verificó no la cortan ni la suman (no hay turnos en el sistema).
     /// </remarks>
     /// <param name="numeroEmpleado">Número del empleado.</param>
     /// <param name="ct">Cancelación.</param>
@@ -100,13 +101,17 @@ public class EmpleadosController(ContextoHigiene bd) : ControllerBase
         var hoy = DateOnly.FromDateTime(DateTime.Today);
         var suyas = bd.Verificaciones.AsNoTracking().Where(v => v.EmpleadoId == empleado.Id);
 
-        // Racha: un renglon por dia verificado (el ultimo ano basta).
+        // Racha: un renglon por dia verificado con el resultado de su ULTIMA verificacion (el ultimo ano basta).
         var haceUnAno = hoy.AddYears(-1).ToDateTime(TimeOnly.MinValue);
         var dias = await suyas.Where(v => v.FechaHora >= haceUnAno)
             .GroupBy(v => v.FechaHora.Date)
-            .Select(g => new { Dia = g.Key, Incidencia = g.Any(v => !v.Cumple) })
+            .Select(g => new
+            {
+                Dia = g.Key,
+                UltimaCumplio = g.OrderByDescending(v => v.FechaHora).ThenByDescending(v => v.Id).Select(v => v.Cumple).First(),
+            })
             .ToListAsync(ct);
-        var racha = Racha.DiasSeguidosCumpliendo(dias.Select(x => (DateOnly.FromDateTime(x.Dia), x.Incidencia)), hoy);
+        var racha = Racha.DiasSeguidosCumpliendo(dias.Select(x => (DateOnly.FromDateTime(x.Dia), x.UltimaCumplio)), hoy);
 
         // Mes en curso.
         var inicioMes = new DateTime(hoy.Year, hoy.Month, 1);
