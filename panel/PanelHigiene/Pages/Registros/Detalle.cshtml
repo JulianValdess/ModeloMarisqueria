@@ -1,0 +1,8 @@
+@page "{id:int}"
+@model PanelHigiene.Pages.Registros.DetalleModel
+@{
+    ViewData["Title"] = "Detalle del registro";
+}
+
+<p><a asp-page="Index">← Volver a Registros</a></p>
+<partial name="_Detalle" model="Model.Vista" />

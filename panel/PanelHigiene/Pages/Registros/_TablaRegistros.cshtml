@@ -1,0 +1,124 @@
+@model PanelHigiene.Pages.Registros.VistaRegistros
+@{
+    var mx = System.Globalization.CultureInfo.GetCultureInfo("es-MX");
+    string UrlPagina(int n) => Url.Page("/Registros/Index", Model.Filtro.ComoRuta(n))!;
+    var urlCsv = Url.Page("/Registros/Index", Model.Filtro.ComoRuta(handler: "Csv"));
+    var primera = (Model.Pagina - 1) * PanelHigiene.Pages.Registros.IndexModel.TamanoPagina + 1;
+    var ultima = primera + Model.Filas.Count - 1;
+}
+
+@* Parcial: la pinta la pagina completa y la devuelven los filtros y la paginacion (htmx). *@
+<div id="tabla-registros" class="registros">
+    <div class="registros__barra">
+        <p class="registros__conteo" aria-live="polite">
+            @if (Model.Total == 0)
+            {
+                <text>Sin registros</text>
+            }
+            else
+            {
+                <text>@primera–@ultima de @Model.Total registro(s)</text>
+            }
+        </p>
+        @* Descarga normal (no htmx): lleva los filtros que estan aplicados ahora. *@
+        <a class="btn btn-outline-primary" href="@urlCsv" download>Exportar CSV</a>
+    </div>
+
+    @if (Model.Total == 0)
+    {
+        <p class="registros__vacio">
+            @(Model.Filtro.HayFiltros ? "Ninguna verificación coincide con los filtros." : "Todavía no hay verificaciones.")
+        </p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle registros__tabla">
+                <thead>
+                    <tr>
+                        <th scope="col">Fecha y hora</th>
+                        <th scope="col">Empleado</th>
+                        <th scope="col">Área</th>
+                        <th scope="col">Resultado</th>
+                        <th scope="col">Faltó</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fila in Model.Filas)
+                    {
+                        var url = Url.Page("/Registros/Detalle", new { id = fila.Id });
+                        <tr class="fila-con-enlace">
+                            <td class="text-nowrap">
+                                @* El enlace cubre todo el renglon (stretched-link): clic en cualquier parte. *@
+                                <a href="@url" class="stretched-link registros__fecha"
+                                   hx-get="@url" hx-target="#detalle-contenido" hx-swap="innerHTML"
+                                   aria-label="Ver detalle del registro de @fila.Empleado, @fila.FechaHora.ToString("g", mx)">
+                                    @fila.FechaHora.ToString("dd/MM/yyyy HH:mm", mx)
+                                </a>
+                            </td>
+                            <td>
+                                <span class="font-monospace text-body-secondary">@fila.NumeroEmpleado</span>
+                                @fila.Empleado
+                            </td>
+                            <td>@fila.Area</td>
+                            <td>
+                                @if (fila.Cumple)
+                                {
+                                    <span class="badge text-bg-success">Cumple</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-danger">No cumple</span>
+                                }
+                            </td>
+                            <td>@(fila.Faltaron.Count == 0 ? "—" : string.Join(", ", fila.Faltaron))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPaginas > 1)
+        {
+            var desde = Math.Max(1, Model.Pagina - 2);
+            var hasta = Math.Min(Model.TotalPaginas, Model.Pagina + 2);
+            <nav aria-label="Páginas de registros">
+                <ul class="pagination justify-content-center flex-wrap">
+                    <li class="page-item @(Model.Pagina == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@UrlPagina(Model.Pagina - 1)" hx-get="@UrlPagina(Model.Pagina - 1)"
+                           hx-target="#tabla-registros" hx-swap="outerHTML" hx-push-url="true">Anterior</a>
+                    </li>
+                    @if (desde > 1)
+                    {
+                        <li class="page-item"><a class="page-link" href="@UrlPagina(1)" hx-get="@UrlPagina(1)"
+                           hx-target="#tabla-registros" hx-swap="outerHTML" hx-push-url="true">1</a></li>
+                        if (desde > 2)
+                        {
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        }
+                    }
+                    @for (var n = desde; n <= hasta; n++)
+                    {
+                        <li class="page-item @(n == Model.Pagina ? "active" : "")">
+                            <a class="page-link" href="@UrlPagina(n)" hx-get="@UrlPagina(n)" hx-target="#tabla-registros"
+                               hx-swap="outerHTML" hx-push-url="true" aria-current="@(n == Model.Pagina ? "page" : null)">@n</a>
+                        </li>
+                    }
+                    @if (hasta < Model.TotalPaginas)
+                    {
+                        if (hasta < Model.TotalPaginas - 1)
+                        {
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        }
+                        <li class="page-item"><a class="page-link" href="@UrlPagina(Model.TotalPaginas)" hx-get="@UrlPagina(Model.TotalPaginas)"
+                           hx-target="#tabla-registros" hx-swap="outerHTML" hx-push-url="true">@Model.TotalPaginas</a></li>
+                    }
+                    <li class="page-item @(Model.Pagina == Model.TotalPaginas ? "disabled" : "")">
+                        <a class="page-link" href="@UrlPagina(Model.Pagina + 1)" hx-get="@UrlPagina(Model.Pagina + 1)"
+                           hx-target="#tabla-registros" hx-swap="outerHTML" hx-push-url="true">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+</div>

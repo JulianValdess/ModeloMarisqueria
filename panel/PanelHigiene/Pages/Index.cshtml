@@ -1,0 +1,27 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<section class="inicio">
+    <h1>Panel de Higiene</h1>
+    <p class="inicio__resumen">
+        Antes de entrar a la cocina, cada empleado se identifica con su número y se mira a la cámara.<br />
+        El sistema revisa que traiga gorra, cubrebocas y mandil, guarda la foto como evidencia y le dice
+        en voz alta si puede pasar.
+    </p>
+
+    <ul class="inicio__secciones" role="list">
+        @foreach (var s in Secciones.Todas)
+        {
+            <li>
+                <a class="tarjeta-seccion" asp-page="@s.Pagina">
+                    @Html.Icono(s.Icono, "icono icono--grande")
+                    <span class="tarjeta-seccion__titulo">@s.Titulo</span>
+                    <span class="tarjeta-seccion__texto">@s.Descripcion</span>
+                </a>
+            </li>
+        }
+    </ul>
+</section>

@@ -43,8 +43,11 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .eggs/
-dist/
-build/
+# Solo en las carpetas de Python: en el panel, wwwroot/lib/*/dist SI va a git.
+servicio-ia/dist/
+servicio-ia/build/
+modelo/dist/
+modelo/build/
 .venv/
 venv/
 env/
@@ -111,7 +114,7 @@ modelo/**/*.7z
 # ---------- Capturas de evidencia (fotos de empleados) ----------
 capturas/
 **/capturas/
-panel/**/wwwroot/evidencias/
+panel/**/evidencias/
 servicio-ia/capturas/
 docs/evidencias/*
 !docs/evidencias/.gitkeep

@@ -1,0 +1,26 @@
+@model PanelHigiene.Vistas.TablaDatos
+@* La version en tabla de una grafica: cada valor se puede leer sin pasar el raton. *@
+<details class="tabla-datos">
+    <summary>Ver datos en tabla</summary>
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th scope="col">@Model.Encabezado</th>
+                <th scope="col" class="text-end">Verificaciones</th>
+                <th scope="col" class="text-end">Cumplen</th>
+                <th scope="col" class="text-end">Cumplimiento</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Puntos)
+            {
+                <tr>
+                    <th scope="row">@p.Descripcion</th>
+                    <td class="text-end">@p.Total</td>
+                    <td class="text-end">@p.Cumplen</td>
+                    <td class="text-end">@(p.Valor is { } v ? v.ToString("0") + " %" : "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</details>

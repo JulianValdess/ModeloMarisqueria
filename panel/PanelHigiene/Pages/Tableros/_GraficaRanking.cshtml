@@ -1,0 +1,33 @@
+@model IReadOnlyList<PanelHigiene.Vistas.BarraRanking>
+@using static PanelHigiene.Vistas.Graficas
+@{
+    const double renglon = 48;
+    const double grosor = 20;      // barra de maximo 24px
+    const double inicio = 112;     // espacio para el nombre de la prenda
+    const double espacioValor = 132; // espacio a la derecha para "12 veces · 60 %"
+    var alto = Model.Count * renglon + 8;
+    var maximo = Math.Max(1, Model.Max(b => b.Valor));
+    var largoMaximo = Ancho - inicio - espacioValor;
+}
+
+<svg viewBox="0 0 @N(Ancho) @N(alto)" class="grafica" role="group" aria-label="Prendas que faltan más seguido">
+    <line class="grafica__eje" x1="@N(inicio)" x2="@N(inicio)" y1="4" y2="@N(alto - 4)" aria-hidden="true" />
+    @for (var i = 0; i < Model.Count; i++)
+    {
+        var b = Model[i];
+        var y = 4 + i * renglon + renglon / 2;
+        var largo = largoMaximo * b.Valor / maximo;
+        var texto = b.Valor == 0
+            ? $"{b.Etiqueta}: no faltó ninguna vez"
+            : $"{b.Etiqueta}: faltó {b.Valor} {(b.Valor == 1 ? "vez" : "veces")}, en el {b.Porcentaje:0} % de los incumplimientos";
+        <g class="grafica__columna" tabindex="0" data-tooltip="@texto" aria-label="@texto">
+            <rect class="grafica__zona" x="0" y="@N(y - renglon / 2)" width="@N(Ancho)" height="@N(renglon)" />
+            <text x="@N(inicio - 10)" y="@N(y)" class="grafica__categoria">@b.Etiqueta</text>
+            @if (largo > 0)
+            {
+                <path class="grafica__barra" d="@BarraHorizontal(inicio + 1, y, largo, grosor)" />
+            }
+            <text x="@N(inicio + largo + 10)" y="@N(y)" class="grafica__valor grafica__valor--lado" aria-hidden="true">@(b.Valor == 0 ? "0" : $"{b.Valor} · {b.Porcentaje:0} %")</text>
+        </g>
+    }
+</svg>

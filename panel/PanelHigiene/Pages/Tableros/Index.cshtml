@@ -1,0 +1,13 @@
+@page
+@model PanelHigiene.Pages.Tableros.IndexModel
+@{
+    ViewData["Title"] = "Tableros";
+}
+
+<h1>Tableros</h1>
+
+<partial name="_Tableros" model="Model" />
+
+@section Scripts {
+    <script src="~/js/tableros.js" asp-append-version="true"></script>
+}

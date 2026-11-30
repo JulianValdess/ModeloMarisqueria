@@ -1,0 +1,103 @@
+@model PanelHigiene.Pages.Registros.VistaDetalle
+@{
+    var mx = System.Globalization.CultureInfo.GetCultureInfo("es-MX");
+    var faltaron = Model.Faltaron.ToList();
+}
+
+@* Parcial del detalle: dentro del <dialog> de Registros (htmx) o en la pagina Detalle. *@
+<article class="detalle__contenido">
+    <header class="detalle__encabezado">
+        <div>
+            <h2 id="detalle-titulo" class="detalle__titulo">@Model.Empleado</h2>
+            <p class="detalle__sub">
+                <span class="font-monospace">@Model.NumeroEmpleado</span> · @Model.Puesto · @Model.Area
+            </p>
+        </div>
+        @* Solo dentro del dialogo: cierra sin JavaScript propio. *@
+        <form method="dialog" class="detalle__cerrar">
+            <button type="submit" class="btn-close" aria-label="Cerrar"></button>
+        </form>
+    </header>
+
+    <div class="detalle__cuerpo">
+        <figure class="detalle__figura">
+            @if (Model.TieneImagen)
+            {
+                var src = Url.Page("/Registros/Detalle", "Imagen", new { id = Model.Id });
+                <a href="@src" target="_blank" rel="noopener" title="Abrir la imagen en otra pestaña">
+                    <img src="@src" class="detalle__imagen" alt="Imagen anotada de la verificación, con las prendas detectadas marcadas" />
+                </a>
+            }
+            else
+            {
+                <p class="detalle__sin-imagen">La imagen de esta verificación no está disponible.</p>
+            }
+        </figure>
+
+        <div class="detalle__datos">
+            <p class="detalle__resultado @(Model.Cumple ? "detalle__resultado--cumple" : "detalle__resultado--falta")">
+                @Html.Icono(Model.Cumple ? "circle-check" : "circle-x")
+                @(Model.Cumple ? "Cumple" : "No cumple: faltó " + string.Join(" y ", faltaron))
+            </p>
+
+            <table class="table table-sm align-middle detalle__prendas">
+                <caption>Confianza por prenda (umbral usado: @Model.Umbral.ToString("0.00", mx))</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Prenda</th>
+                        <th scope="col">¿La exige el área?</th>
+                        <th scope="col">Detectada</th>
+                        <th scope="col" class="detalle__col-confianza">Confianza</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Prendas)
+                    {
+                        var porcentaje = (int)Math.Round((p.Confianza ?? 0) * 100);
+                        var umbral = (int)Math.Round(Model.Umbral * 100);
+                        <tr class="@(p.Obligatoria && !p.Detectado ? "table-danger" : "")">
+                            <th scope="row">@p.Clase</th>
+                            <td>@(p.Obligatoria ? "Sí" : "No")</td>
+                            <td>
+                                @if (p.Detectado)
+                                {
+                                    <span class="badge text-bg-success">Sí</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-secondary">No</span>
+                                }
+                            </td>
+                            <td>
+                                @* Barra de confianza con una marca donde esta el umbral. *@
+                                <div class="confianza__fila">
+                                    <div class="confianza" style="--confianza: @porcentaje%; --umbral: @umbral%"
+                                         role="img" aria-label="Confianza @porcentaje por ciento, umbral @umbral por ciento">
+                                        <div class="confianza__barra @(p.Detectado ? "confianza__barra--si" : "")"></div>
+                                        <div class="confianza__umbral"></div>
+                                    </div>
+                                    <span class="confianza__texto">@(p.Confianza is null ? "—" : porcentaje + " %")</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <dl class="detalle__ficha">
+                <dt>Fecha y hora</dt>
+                <dd>@Model.FechaHora.ToString("dddd d 'de' MMMM 'de' yyyy, HH:mm:ss", mx)</dd>
+                <dt>Umbral de confianza</dt>
+                <dd>@Model.Umbral.ToString("0.00", mx)</dd>
+                <dt>Versión del modelo</dt>
+                <dd class="font-monospace">@Model.VersionModelo</dd>
+                <dt>Cuadros evaluados</dt>
+                <dd>@Model.CuadrosEvaluados</dd>
+                <dt>Dispositivo</dt>
+                <dd>@Model.Dispositivo</dd>
+                <dt>Folio</dt>
+                <dd class="font-monospace">@Model.Id</dd>
+            </dl>
+        </div>
+    </div>
+</article>

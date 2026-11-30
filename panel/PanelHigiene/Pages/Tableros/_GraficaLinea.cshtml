@@ -1,0 +1,54 @@
+@model IReadOnlyList<PanelHigiene.Vistas.PuntoPorcentaje>
+@* Nota: dentro de @for/@if, Razor toma <text> como etiqueta suya; por eso las <text> de SVG van con @: *@
+@using static PanelHigiene.Vistas.Graficas
+@{
+    var n = Model.Count;
+    var paso = Paso(n);
+    var cadaCuanto = Math.Max(1, (int)Math.Ceiling(n / 7.0)); // ~7 fechas en el eje
+    var conDatos = Model.Select((p, i) => (p, i)).Where(t => t.p.Valor is not null).ToList();
+    var ultimo = conDatos.Count > 0 ? conDatos[^1] : default;
+    bool Aislado(int i) => (i == 0 || Model[i - 1].Valor is null) && (i == n - 1 || Model[i + 1].Valor is null);
+}
+
+<svg viewBox="0 0 @N(Ancho) @N(Alto)" class="grafica" role="group" aria-label="Porcentaje de cumplimiento por día">
+    @* Cuadricula y eje Y: lineas de 1px, solidas y discretas. *@
+    <g class="grafica__cuadricula" aria-hidden="true">
+        @foreach (var m in MarcasPorcentaje)
+        {
+            <line x1="@N(MargenIzq)" x2="@N(Ancho - MargenDer)" y1="@N(Y(m))" y2="@N(Y(m))" />
+            @:<text x="@N(MargenIzq - 8)" y="@N(Y(m))" class="grafica__eje-y">@m %</text>
+        }
+        @for (var i = 0; i < n; i += cadaCuanto)
+        {
+            @:<text x="@N(XCentro(i, n))" y="@N(Base + 18)" class="grafica__eje-x">@Model[i].Etiqueta</text>
+        }
+    </g>
+
+    <path class="grafica__area" d="@Area(Model)" aria-hidden="true" />
+    <path class="grafica__linea" d="@Linea(Model)" aria-hidden="true" />
+
+    @* Una franja por dia: es la zona de hover/foco (mas grande que el punto) y lleva la
+       linea guia vertical. El texto del tooltip tambien esta en aria-label y en la tabla. *@
+    @for (var i = 0; i < n; i++)
+    {
+        var p = Model[i];
+        var x = XCentro(i, n);
+        var texto = p.Valor is { } v
+            ? $"{p.Descripcion}: {v:0} % ({p.Cumplen} de {p.Total} cumplen)"
+            : $"{p.Descripcion}: sin verificaciones";
+        <g class="grafica__punto" tabindex="0" data-tooltip="@texto" aria-label="@texto">
+            <rect class="grafica__zona" x="@N(x - paso / 2)" y="@N(MargenSup)" width="@N(paso)" height="@N(PlotAlto)" />
+            <line class="grafica__guia" x1="@N(x)" x2="@N(x)" y1="@N(MargenSup)" y2="@N(Base)" />
+            @if (p.Valor is { } valor && (n <= 62 || Aislado(i)))
+            {
+                <circle class="grafica__marca" cx="@N(x)" cy="@N(Y(valor))" r="4" />
+            }
+        </g>
+    }
+
+    @* Solo se rotula el ultimo valor; los demas estan en el tooltip y en la tabla. *@
+    @if (ultimo.p?.Valor is { } fin)
+    {
+        @:<text x="@N(XCentro(ultimo.i, n) + 10)" y="@N(Y(fin))" class="grafica__valor grafica__valor--fin" aria-hidden="true">@fin.ToString("0") %</text>
+    }
+</svg>

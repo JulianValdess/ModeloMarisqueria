@@ -1,0 +1,55 @@
+@page "{id:int?}"
+@model PanelHigiene.Pages.Empleados.EditarModel
+@{
+    ViewData["Title"] = Model.EsNuevo ? "Nuevo empleado" : "Editar empleado";
+}
+
+<p><a asp-page="Index">← Volver a Empleados</a></p>
+<h1>@ViewData["Title"]</h1>
+
+<form method="post" class="formulario" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="formulario__campo">
+        <label asp-for="Formulario.NumeroEmpleado" class="form-label"></label>
+        <input asp-for="Formulario.NumeroEmpleado" class="form-control font-monospace formulario__corto"
+               inputmode="numeric" autocomplete="off" maxlength="10" autofocus="@Model.EsNuevo" />
+        <div class="form-text">Es con lo que se identifica en la Estación. No se puede repetir.</div>
+        <span asp-validation-for="Formulario.NumeroEmpleado" class="text-danger"></span>
+    </div>
+
+    <div class="formulario__campo">
+        <label asp-for="Formulario.Nombre" class="form-label"></label>
+        <input asp-for="Formulario.Nombre" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Formulario.Nombre" class="text-danger"></span>
+    </div>
+
+    <div class="formulario__campo">
+        <label asp-for="Formulario.Puesto" class="form-label"></label>
+        <input asp-for="Formulario.Puesto" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Formulario.Puesto" class="text-danger"></span>
+    </div>
+
+    <div class="formulario__campo">
+        <label asp-for="Formulario.AreaId" class="form-label"></label>
+        <select asp-for="Formulario.AreaId" asp-items="Model.Areas" class="form-select formulario__corto">
+            <option value="">Elija el área…</option>
+        </select>
+        <div class="form-text">De su área depende qué prendas se le exigen.</div>
+        <span asp-validation-for="Formulario.AreaId" class="text-danger"></span>
+    </div>
+
+    @if (!Model.EsNuevo && !Model.Activo)
+    {
+        <p class="alert alert-secondary">Este empleado está dado de baja: no puede verificarse en la Estación. Se reactiva desde la lista.</p>
+    }
+
+    <div class="formulario__acciones">
+        <button type="submit" class="btn btn-primary">@(Model.EsNuevo ? "Dar de alta" : "Guardar cambios")</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
