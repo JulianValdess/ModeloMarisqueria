@@ -115,11 +115,16 @@ La **API para la app** se documenta y se prueba en `http://localhost:5122/swagge
 
 ### 4. app-movil
 
+Solo Android. Detalle completo en [`app-movil/README.md`](app-movil/README.md).
+
 ```bash
 cd app-movil
-# (pendiente) flutter pub get
-# (pendiente) flutter run
+flutter pub get
+flutter run
 ```
+
+La dirección del panel va en `app-movil/assets/config.json` (`http://10.0.2.2:5122` para el
+emulador; la IP de la PC para un teléfono real, con el panel corriendo en `--urls http://0.0.0.0:5122`).
 
 ### 5. modelo
 

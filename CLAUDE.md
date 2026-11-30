@@ -228,6 +228,28 @@ voz el resultado.
   de hoy (la respuesta lo dice en `nota`).
 - La imagen anotada de una verificación: `GET /api/verificaciones/{id}/imagen`.
 
+## App móvil (`app-movil/`, Flutter, solo Android)
+
+- Proyecto `higiene_movil`, applicationId `io.github.julianvaldess.higiene_movil`. **No configurar
+  iOS** (no existe la carpeta `ios/`).
+- **Solo habla con la API del panel**, nunca con el servicio de Python.
+- Pocas dependencias, todas oficiales: `http`, `shared_preferences`, `flutter_localizations`. Estado
+  simple: `Sesion` es un `ChangeNotifier` y `main.dart` escucha con `ListenableBuilder` (sin
+  Riverpod ni otros paquetes de estado). Material 3 con el color del panel (`0xFF0B5D7A`), en es-MX.
+- **URL de la API en `assets/config.json`** (`urlApi`, `segundosEspera`), no en el código.
+  `10.0.2.2` = el `localhost` de la PC visto desde el emulador. Teléfono real: IP de la PC y panel
+  con `--urls http://0.0.0.0:5122`. El manifiesto permite `http` (usesCleartextTraffic) y pide INTERNET.
+- **Todo error de red pasa por `ErrorApi`** (`sinConexion`, `noEncontrado`, `servidor`, `solicitud`)
+  con un mensaje listo para mostrarse; las pantallas no tratan excepciones de `http` directamente.
+- Sesión: el empleado (JSON) se guarda en `shared_preferences` con la clave `sesion.empleado`. Al
+  abrir entra directo con lo guardado (aunque no haya red) y revisa en segundo plano con la API; si
+  lo dieron de baja o ya no existe, cierra la sesión con aviso.
+- Pruebas en `test/` con una API falsa (`MockClient` de `package:http/testing.dart`, en `apoyo.dart`).
+  `flutter analyze` sin avisos y `flutter test` en verde antes de cada commit.
+- Emulador disponible en esta PC: `Medium_Phone_API_37.0` (se arranca con
+  `%LOCALAPPDATA%\Android\Sdk\emulator\emulator.exe -avd Medium_Phone_API_37.0`; `flutter emulators
+  --launch` no lo arrancó).
+
 ## Git
 
 - Repositorio privado: `JulianValdess/ModeloMarisqueria` (GitHub personal, no la cuenta de trabajo).
@@ -250,5 +272,6 @@ voz el resultado.
   Registros (filtros, paginación, CSV y detalle), Tableros (tarjetas, 4 gráficas y por empleado),
   Empleados (alta, edición y baja lógica) y Áreas (alta, edición y prendas obligatorias).
 - Web API para la app con Swagger (`/swagger`).
-- Pendiente: invitar a Maryjose (usuario de GitHub **Mxryz**) como colaboradora; lo hace el dueño
-  del repo (la herramienta bloqueó que Claude cambie de cuenta de GitHub para invitar).
+- App móvil: acceso por número (recordado), navegación con Mi historial, Supervisión y Verificar
+  (las tres secciones aún son marcadores de posición).
+- Maryjose (usuario de GitHub **Mxryz**) ya está invitada como colaboradora; trabaja `modelo/`.

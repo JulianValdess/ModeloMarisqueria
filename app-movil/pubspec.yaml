@@ -1,0 +1,30 @@
+name: higiene_movil
+description: "App móvil del sistema de verificación de equipo de higiene"
+publish_to: 'none' # app privada, no se publica en pub.dev
+
+# version: nombre+numero de compilacion (versionName / versionCode en Android).
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+# Pocas dependencias y todas oficiales del equipo de Dart/Flutter.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:      # textos del sistema en espanol (viene con Flutter)
+    sdk: flutter
+  http: ^1.6.0                # llamadas a la API del panel
+  shared_preferences: ^2.5.6  # recordar el numero de empleado en el telefono
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    # Configuracion (URL de la API). Ver README.md de app-movil.
+    - assets/config.json
