@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using PanelHigiene.Datos;
@@ -23,6 +25,24 @@ builder.Services.AddHttpClient<ServicioDeteccion>((proveedor, http) =>
     http.Timeout = TimeSpan.FromSeconds(opciones.TiempoEsperaSegundos);
 });
 builder.Services.AddSingleton<AlmacenEvidencias>();
+builder.Services.AddScoped<ServicioVerificacion>();
+builder.Services.AddScoped<IndicadoresTableros>();
+
+// Web API para la app Flutter (controladores en la carpeta Api/). Sin autenticacion: es un
+// proyecto escolar y la identificacion es solo por numero de empleado.
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
+builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi(o => o.AddDocumentTransformer((documento, _, _) =>
+{
+    documento.Info.Title = "Panel de Higiene · API";
+    documento.Info.Version = "v1";
+    documento.Info.Description =
+        "API que consume la app móvil. La app nunca habla con el servicio de Python: todo pasa por aquí. " +
+        "Sin autenticación (proyecto escolar): la identificación es solo por número de empleado. " +
+        "Las fechas y horas son locales. Los errores vienen como ProblemDetails (RFC 9457) con el mensaje en «detail».";
+    return Task.CompletedTask;
+}));
 
 var app = builder.Build();
 
@@ -47,5 +67,16 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+
+// API y su documentacion: /openapi/v1.json (descripcion) y /swagger (pantalla para probarla).
+// Swagger UI viene dentro del paquete (sin CDN), asi funciona sin internet.
+app.MapControllers();
+app.MapOpenApi();
+app.UseSwaggerUI(o =>
+{
+    o.SwaggerEndpoint("/openapi/v1.json", "Panel de Higiene · API v1");
+    o.RoutePrefix = "swagger";
+    o.DocumentTitle = "Panel de Higiene · API";
+});
 
 app.Run();

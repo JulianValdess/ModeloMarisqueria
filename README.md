@@ -109,7 +109,9 @@ dotnet run
 ```
 
 Abre en `https://localhost:7208` (o `http://localhost:5122`).
-_(Pendiente: URL del servicio-ia.)_
+La URL del servicio-ia va en `appsettings.json` → `ServicioIa:Url` (por omisión `http://localhost:8000`).
+
+La **API para la app** se documenta y se prueba en `http://localhost:5122/swagger`.
 
 ### 4. app-movil
 
@@ -141,6 +143,25 @@ _(Pendiente.)_
 - Índices para los tableros: `Verificaciones(FechaHora)` y `Verificaciones(EmpleadoId)`.
 - Borrar un área no borra a sus empleados, y borrar un empleado no borra su historial (la base
   lo impide). Borrar una verificación sí borra sus detalles.
+
+## API del panel (para la app móvil)
+
+La app **nunca** habla con el servicio de Python: todo pasa por esta API. Documentación interactiva en
+`/swagger`. Sin autenticación (proyecto escolar): la identificación es solo por número de empleado.
+
+| Método y ruta | Para qué |
+|---|---|
+| `GET /api/empleados/{numeroEmpleado}` | Datos del empleado y las prendas que exige su área |
+| `GET /api/empleados/{numeroEmpleado}/verificaciones?desde=&hasta=&pagina=&tamanoPagina=` | Su historial, paginado |
+| `GET /api/empleados/{numeroEmpleado}/resumen` | Racha de días cumpliendo, cumplimiento del mes y resultado de hoy |
+| `GET /api/supervision/turno-actual?areaId=` | Quién ya pasó el chequeo hoy y quién no |
+| `GET /api/tableros/resumen?desde=&hasta=&areaId=` | Los indicadores de la pantalla de Tableros |
+| `POST /api/verificaciones` | Verifica desde el celular (`numeroEmpleado`, `dispositivo`, `imagenes`): igual que la Estación |
+| `GET /api/verificaciones/{id}` | Una verificación |
+| `GET /api/verificaciones/{id}/imagen` | Su imagen anotada (evidencia) |
+
+Errores en formato ProblemDetails, con el mensaje en `detail`. Si el servicio de detección no
+responde, el POST devuelve 503 y **no guarda nada**.
 
 ## Cómo trabajamos con git (ramas)
 

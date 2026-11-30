@@ -28,6 +28,10 @@ public record DeteccionPrenda(ClasePrenda Clase, bool Detectado, decimal Confian
 /// En cualquiera de esos casos NO se registra la verificacion.</summary>
 public class ServicioDeteccionNoDisponible(string motivo, Exception? causa = null) : Exception(motivo, causa);
 
+/// <summary>El servicio respondio, pero rechazo alguna imagen (no es una imagen valida). Tampoco
+/// se registra nada; la diferencia es que el problema esta en lo que se mando, no en el servicio.</summary>
+public class ImagenesNoValidas(string motivo) : Exception(motivo);
+
 /// <summary>Cliente del servicio de deteccion de Python.</summary>
 public class ServicioDeteccion(HttpClient http, ILogger<ServicioDeteccion> logger)
 {
@@ -78,6 +82,12 @@ public class ServicioDeteccion(HttpClient http, ILogger<ServicioDeteccion> logge
             {
                 var detalle = await respuesta.Content.ReadAsStringAsync(ct);
                 logger.LogWarning("El servicio de deteccion respondio {Codigo}: {Detalle}", (int)respuesta.StatusCode, detalle);
+
+                // 400 = el servicio funciona, pero no pudo leer alguna imagen (no es JPEG/PNG, viene vacia...).
+                // Es un problema de lo que se mando, no del servicio: se avisa distinto.
+                if (respuesta.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                    throw new ImagenesNoValidas("Alguna de las imágenes no se pudo leer. Mande fotos JPEG o PNG.");
+
                 throw new ServicioDeteccionNoDisponible($"El servicio de detección respondió con un error ({(int)respuesta.StatusCode}).");
             }
 

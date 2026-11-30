@@ -204,6 +204,30 @@ voz el resultado.
   teclado de la Estación).
 - En los formularios, un campo vacío llega como `null`: normalizar con `?.Trim() ?? ""`.
 
+## Panel: Web API para la app (`panel/PanelHigiene/Api/`)
+
+- **La app Flutter NUNCA habla con el servicio de Python: todo pasa por esta API.**
+- Controladores `[ApiController]` en `Api/` (`EmpleadosController`, `VerificacionesController`,
+  `SupervisionController`, `TablerosController`), contratos en `Api/Contratos.cs`, mapeo a mano en
+  `Api/Mapeo.cs`. Sin autenticación (proyecto escolar; identificación solo por número de empleado).
+- **Swagger** en `/swagger` (Swashbuckle.AspNetCore.SwaggerUI, sin CDN) sobre `/openapi/v1.json`
+  (Microsoft.AspNetCore.OpenApi). Los comentarios `///` de controladores y contratos SON la
+  documentación: escríbalos en español y para quien programa la app.
+- **No duplicar lógica con las páginas:** la verificación es `ServicioVerificacion` (Estación y
+  `POST /api/verificaciones`) y los indicadores son `IndicadoresTableros` (pantalla Tableros,
+  `GET /api/tableros/resumen` y `GET /api/supervision/turno-actual`). Así dan los mismos números.
+- Errores como ProblemDetails con el mensaje en español en `detail`. Códigos del POST: 201 (con
+  `Location`), 400 (datos o imágenes no válidas), 404 (no existe el número), 409 (dado de baja),
+  503 (servicio de detección caído). **En 400 y 503 no se guarda nada.**
+- JSON en camelCase; enums como texto camelCase (`paso`, `noHaCumplido`, `sinVerificar`); prendas en
+  minúscula; fechas y horas locales sin zona. Formulario del POST: `numeroEmpleado`, `dispositivo`
+  (por omisión «App móvil») e `imagenes` (de 1 a 10).
+- **Racha** (`Servicios/Racha.cs`): días seguidos en que TODAS sus verificaciones cumplieron; un día
+  con incidencia la corta; los días sin verificar no la cortan ni la suman (no hay turnos).
+- **«Turno actual»**: no hay turnos en el sistema; son todos los empleados activos durante el día
+  de hoy (la respuesta lo dice en `nota`).
+- La imagen anotada de una verificación: `GET /api/verificaciones/{id}/imagen`.
+
 ## Git
 
 - Repositorio privado: `JulianValdess/ModeloMarisqueria` (GitHub personal, no la cuenta de trabajo).
@@ -225,4 +249,6 @@ voz el resultado.
   sembrador. Las cinco secciones funcionan: Estación (cámara, ráfaga, servicio, voz y registro),
   Registros (filtros, paginación, CSV y detalle), Tableros (tarjetas, 4 gráficas y por empleado),
   Empleados (alta, edición y baja lógica) y Áreas (alta, edición y prendas obligatorias).
-- Pendiente: invitar a Maryjose como colaboradora (falta su usuario o correo de GitHub).
+- Web API para la app con Swagger (`/swagger`).
+- Pendiente: invitar a Maryjose (usuario de GitHub **Mxryz**) como colaboradora; lo hace el dueño
+  del repo (la herramienta bloqueó que Claude cambie de cuenta de GitHub para invitar).

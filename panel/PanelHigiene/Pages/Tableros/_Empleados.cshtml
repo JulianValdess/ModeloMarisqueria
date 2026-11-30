@@ -1,4 +1,4 @@
-@model PanelHigiene.Pages.Tableros.VistaTableros
+@model PanelHigiene.Servicios.VistaTableros
 @{
     var mx = System.Globalization.CultureInfo.GetCultureInfo("es-MX");
     var dias = Enumerable.Range(0, Model.Dias).Select(i => Model.Desde.AddDays(i)).ToList();
@@ -107,6 +107,6 @@
 
     @if (!Model.MostrarTira)
     {
-        <p class="grafica-tarjeta__nota">La tira día por día se muestra en periodos de hasta @VistaTableros.DiasMaximosTira días.</p>
+        <p class="grafica-tarjeta__nota">La tira día por día se muestra en periodos de hasta @PanelHigiene.Servicios.VistaTableros.DiasMaximosTira días.</p>
     }
 </section>
