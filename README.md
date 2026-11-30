@@ -54,17 +54,42 @@ _(Pendiente: definir qué papel exacto tiene la app móvil — ¿cámara alterna
 
 ## Requisitos
 
-- .NET SDK _(versión pendiente)_
-- SQL Server _(edición pendiente)_
-- Python _(versión pendiente)_
-- Flutter SDK _(versión pendiente)_ y Android SDK
+- .NET SDK 10
+- SQL Server Express (instancia `.\SQLEXPRESS`)
+- Python 3.13
+- Flutter 3.41+ y Android SDK (Android Studio)
 - Cámara web
+
+**¿PC nueva sin nada instalado?** Siga [`INSTALACION.md`](INSTALACION.md): instalación paso a paso,
+orden de arranque y problemas conocidos.
 
 ## Cómo levantar cada componente
 
 ### 1. Base de datos
 
-_(Pendiente: script o migraciones, cadena de conexión.)_
+SQL Server **local**, instancia `.\SQLEXPRESS`, base `PanelHigiene`, con autenticación de Windows
+(sin usuario ni contraseña). La base se crea con **migraciones de EF Core**.
+
+Solo la primera vez:
+
+```bash
+dotnet tool update -g dotnet-ef        # herramienta de migraciones (o "install" si no la tiene)
+cd panel/PanelHigiene
+cp appsettings.Development.ejemplo.json appsettings.Development.json   # no va en git
+```
+
+Crear y aplicar las migraciones:
+
+```bash
+cd panel/PanelHigiene
+dotnet ef migrations add CreacionInicial -o Datos/Migraciones
+dotnet ef database update
+```
+
+Al arrancar el panel en modo desarrollo, el sembrador (`Datos/SembradorDatos.cs`) carga
+3 áreas, sus requisitos y 8 empleados de prueba si la base está vacía.
+
+Tablas: `Areas`, `Empleados`, `RequisitosArea`, `Verificaciones` y `DetallesVerificacion`.
 
 ### 2. servicio-ia
 
@@ -79,21 +104,30 @@ Puerto: _(pendiente)_
 
 ### 3. panel
 
+Requiere .NET 10 SDK.
+
 ```bash
-cd panel
-# (pendiente) configurar cadena de conexión y URL del servicio-ia
-# (pendiente) comando para arrancar el panel
+cd panel/PanelHigiene
+dotnet run
 ```
 
-Puerto: _(pendiente)_
+Abre en `https://localhost:7208` (o `http://localhost:5122`).
+La URL del servicio-ia va en `appsettings.json` → `ServicioIa:Url` (por omisión `http://localhost:8000`).
+
+La **API para la app** se documenta y se prueba en `http://localhost:5122/swagger`.
 
 ### 4. app-movil
 
+Solo Android. Detalle completo en [`app-movil/README.md`](app-movil/README.md).
+
 ```bash
 cd app-movil
-# (pendiente) flutter pub get
-# (pendiente) flutter run
+flutter pub get
+flutter run
 ```
+
+La dirección del panel va en `app-movil/assets/config.json` (`http://10.0.2.2:5122` para el
+emulador; la IP de la PC para un teléfono real, con el panel corriendo en `--urls http://0.0.0.0:5122`).
 
 ### 5. modelo
 
@@ -105,7 +139,37 @@ _(Pendiente.)_
 
 ## Modelo de datos
 
-_(Pendiente: tablas y columnas, en español.)_
+| Tabla | Para qué | Columnas |
+|---|---|---|
+| `Areas` | Áreas de trabajo | Id, Nombre (único), Activa |
+| `Empleados` | Quién se verifica | Id, NumeroEmpleado (único), Nombre, Puesto, AreaId, Activo, FechaAlta |
+| `RequisitosArea` | Qué prendas exige cada área (un renglón por área y prenda) | Id, AreaId, Clase, Obligatorio |
+| `Verificaciones` | Cada revisión frente a la cámara | Id, EmpleadoId, FechaHora, Cumple, RutaImagenAnotada, UmbralUsado, VersionModelo, Dispositivo, CuadrosEvaluados |
+| `DetallesVerificacion` | Resultado por prenda de cada verificación | Id, VerificacionId, Clase, Detectado, Confianza, CoordenadasCaja (JSON) |
+
+- `Clase` se guarda como texto y solo admite `gorra`, `cubrebocas` o `mandil`.
+- Índices para los tableros: `Verificaciones(FechaHora)` y `Verificaciones(EmpleadoId)`.
+- Borrar un área no borra a sus empleados, y borrar un empleado no borra su historial (la base
+  lo impide). Borrar una verificación sí borra sus detalles.
+
+## API del panel (para la app móvil)
+
+La app **nunca** habla con el servicio de Python: todo pasa por esta API. Documentación interactiva en
+`/swagger`. Sin autenticación (proyecto escolar): la identificación es solo por número de empleado.
+
+| Método y ruta | Para qué |
+|---|---|
+| `GET /api/empleados/{numeroEmpleado}` | Datos del empleado y las prendas que exige su área |
+| `GET /api/empleados/{numeroEmpleado}/verificaciones?desde=&hasta=&pagina=&tamanoPagina=` | Su historial, paginado |
+| `GET /api/empleados/{numeroEmpleado}/resumen` | Racha (días seguidos en que su **última** verificación del día cumplió), cumplimiento del mes y resultado de hoy |
+| `GET /api/supervision/turno-actual?areaId=` | Quién ya pasó el chequeo hoy y quién no |
+| `GET /api/tableros/resumen?desde=&hasta=&areaId=` | Los indicadores de la pantalla de Tableros |
+| `POST /api/verificaciones` | Verifica desde el celular (`numeroEmpleado`, `dispositivo`, `imagenes`): igual que la Estación |
+| `GET /api/verificaciones/{id}` | Una verificación |
+| `GET /api/verificaciones/{id}/imagen` | Su imagen anotada (evidencia) |
+
+Errores en formato ProblemDetails, con el mensaje en `detail`. Si el servicio de detección no
+responde, el POST devuelve 503 y **no guarda nada**.
 
 ## Cómo trabajamos con git (ramas)
 
@@ -139,6 +203,41 @@ Somos dos personas en carpetas distintas: `modelo/` (dataset y entrenamiento) y 
     lo revisa la otra persona antes de integrarlo.
 - **Lo que nos une** es el contrato entre el modelo y el servicio: las clases (`gorra`,
   `cubrebocas`, `mandil`) y el formato del `.pt`. Cualquier cambio ahí se avisa en el PR.
+
+### Clonar se hace UNA sola vez; después, `git pull`
+
+No hace falta volver a clonar cuando la otra persona sube cambios. En la carpeta que ya tiene:
+
+```bash
+git switch main
+git pull                 # trae todo lo que ya se integró a main
+```
+
+Si ese día cambió el modelo, además descargue el `.pt` nuevo del Release (ver «Pesos» abajo). Si
+`git pull` se queja de cambios sin guardar, primero haga commit de lo suyo en su rama (o
+`git stash`), y luego vuelva a intentarlo.
+
+### Lista para cuando termine sus cambios (para que el otro solo haga `git pull`)
+
+1. Todo en **su rama** (`modelo/<tema>`, `panel/<tema>`…), nunca directo en `main`.
+2. **Antes de subir**, traiga lo último de `main` a su rama y compruebe que sigue funcionando:
+
+   ```bash
+   git switch main && git pull
+   git switch modelo/<tema>
+   git merge main            # si hay conflictos, se resuelven aquí, en su rama
+   ```
+
+3. Commit con un mensaje que diga qué cambió y por qué, y suba la rama:
+   `git push -u origin modelo/<tema>`.
+4. En GitHub abra el **Pull Request** a `main`, revise que diga «Able to merge» y oprima
+   **Merge pull request** (si toca algo compartido, primero que lo revise la otra persona).
+5. **Archivos grandes fuera de git:** los pesos (`best.pt`) se suben como **Release** nuevo
+   (`v1.0`, `v1.1`…) con sus métricas; el dataset a Mendeley Data. En el PR anote la versión del Release.
+6. Si cambió algo de la instalación (un programa, una versión, un paso, una variable), actualice
+   [`INSTALACION.md`](INSTALACION.md) en el mismo PR.
+7. Avise a la otra persona: «ya está en main». Ella solo hace `git switch main && git pull`.
+8. Borre la rama ya integrada (GitHub ofrece el botón **Delete branch** después del merge).
 
 ## Archivos grandes: pesos y dataset
 

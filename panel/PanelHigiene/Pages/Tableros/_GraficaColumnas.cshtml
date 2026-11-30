@@ -1,0 +1,52 @@
+@model PanelHigiene.Vistas.GraficaColumnas
+@using static PanelHigiene.Vistas.Graficas
+@{
+    var puntos = Model.Puntos;
+    var n = puntos.Count;
+    var paso = Paso(n);
+    var ancho = Math.Min(24, paso * 0.6); // nunca mas de 24px: el resto del espacio es aire
+    var cadaCuanto = n > 14 ? 2 : 1;
+    var conDatos = puntos.Select((p, i) => (p, i)).Where(t => t.p.Valor is not null).ToList();
+    // Pocas columnas: se rotulan todas. Muchas: solo la mas alta y la mas baja.
+    var rotular = conDatos.Count <= 8
+        ? conDatos.Select(t => t.i).ToHashSet()
+        : new HashSet<int> { conDatos.MaxBy(t => t.p.Valor)!.i, conDatos.MinBy(t => t.p.Valor)!.i };
+}
+
+<svg viewBox="0 0 @N(Ancho) @N(Alto)" class="grafica" role="group" aria-label="@Model.Descripcion">
+    <g class="grafica__cuadricula" aria-hidden="true">
+        @foreach (var m in MarcasPorcentaje)
+        {
+            <line x1="@N(MargenIzq)" x2="@N(Ancho - MargenDer)" y1="@N(Y(m))" y2="@N(Y(m))" />
+            @:<text x="@N(MargenIzq - 8)" y="@N(Y(m))" class="grafica__eje-y">@m %</text>
+        }
+        @for (var i = 0; i < n; i += cadaCuanto)
+        {
+            @:<text x="@N(XCentro(i, n))" y="@N(Base + 18)" class="grafica__eje-x">@puntos[i].Etiqueta</text>
+        }
+    </g>
+
+    @for (var i = 0; i < n; i++)
+    {
+        var p = puntos[i];
+        var x = XCentro(i, n);
+        var texto = p.Valor is { } v
+            ? $"{p.Descripcion}: {v:0} % ({p.Cumplen} de {p.Total} cumplen)"
+            : $"{p.Descripcion}: sin verificaciones";
+        <g class="grafica__columna" tabindex="0" data-tooltip="@texto" aria-label="@texto">
+            @* La zona de hover es toda la franja, no solo la columna (que puede ser muy baja). *@
+            <rect class="grafica__zona" x="@N(x - paso / 2)" y="@N(MargenSup)" width="@N(paso)" height="@N(PlotAlto)" />
+            @if (p.Valor is { } valor)
+            {
+                if (valor > 0)
+                {
+                    <path class="grafica__barra" d="@Columna(x, ancho, Y(valor))" />
+                }
+                if (rotular.Contains(i))
+                {
+                    @:<text x="@N(x)" y="@N(Y(valor) - 6)" class="grafica__valor" aria-hidden="true">@valor.ToString("0") %</text>
+                }
+            }
+        </g>
+    }
+</svg>

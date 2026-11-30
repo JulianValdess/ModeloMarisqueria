@@ -1,0 +1,65 @@
+@page
+@model PanelHigiene.Pages.Registros.IndexModel
+@{
+    ViewData["Title"] = "Registros";
+    var f = Model.Filtro;
+}
+
+<h1>Registros</h1>
+
+@* Filtros. Sin JavaScript: se envian con el boton Filtrar (GET). Con htmx: se aplican solos
+   al cambiar un campo, reemplazan la tabla y actualizan la URL. *@
+<form method="get" class="filtros" role="search" aria-label="Filtrar registros"
+      hx-get="@Url.Page("Index")"
+      hx-trigger="change, input changed delay:400ms from:#f-empleado, submit"
+      hx-target="#tabla-registros"
+      hx-swap="outerHTML"
+      hx-push-url="true">
+    <div class="filtros__campo">
+        <label for="f-desde" class="form-label">Desde</label>
+        <input id="f-desde" name="desde" type="date" class="form-control" value="@f.Desde?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="filtros__campo">
+        <label for="f-hasta" class="form-label">Hasta</label>
+        <input id="f-hasta" name="hasta" type="date" class="form-control" value="@f.Hasta?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="filtros__campo filtros__campo--ancho">
+        <label for="f-empleado" class="form-label">Empleado</label>
+        <input id="f-empleado" name="empleado" class="form-control" placeholder="Número o nombre"
+               value="@f.Empleado" autocomplete="off" />
+    </div>
+    <div class="filtros__campo">
+        <label for="f-area" class="form-label">Área</label>
+        <select id="f-area" name="area" class="form-select" asp-items="Model.Areas">
+            <option value="">Todas</option>
+        </select>
+    </div>
+    <div class="filtros__campo">
+        <label for="f-resultado" class="form-label">Resultado</label>
+        <select id="f-resultado" name="resultado" class="form-select">
+            <option value="">Todos</option>
+            <option value="cumple" selected="@(f.Resultado == "cumple")">Cumple</option>
+            <option value="no-cumple" selected="@(f.Resultado == "no-cumple")">No cumple</option>
+        </select>
+    </div>
+    <div class="filtros__acciones">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+<partial name="_TablaRegistros" model="Model.Vista" />
+
+@* El detalle se abre aqui (htmx). Sin JavaScript, el enlace lleva a la pagina del detalle. *@
+<dialog id="detalle" class="detalle" aria-labelledby="detalle-titulo">
+    <div id="detalle-contenido"></div>
+</dialog>
+
+<p class="aviso-privacidad">
+    <strong>Privacidad:</strong> las imágenes se conservan solo como evidencia de cumplimiento del equipo
+    de higiene y no se usan para identificar personas por reconocimiento facial.
+</p>
+
+@section Scripts {
+    <script src="~/js/registros.js" asp-append-version="true"></script>
+}

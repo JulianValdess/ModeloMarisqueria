@@ -1,0 +1,184 @@
+@model PanelHigiene.Pages.Tableros.IndexModel
+@using PanelHigiene.Vistas
+@{
+    var mx = System.Globalization.CultureInfo.GetCultureInfo("es-MX");
+    var v = Model.Vista;
+    var t = v.Tarjetas;
+    var hoy = Model.Hoy;
+
+    // Atajos de periodo: terminan hoy y conservan el area.
+    var atajos = new (string Texto, DateOnly Desde)[]
+    {
+        ("Hoy", hoy), ("7 días", hoy.AddDays(-6)), ("30 días", hoy.AddDays(-29)), ("90 días", hoy.AddDays(-89)),
+    };
+    string UrlAtajo(DateOnly desde) => Url.Page("/Tableros/Index", new
+    {
+        desde = desde.ToString("yyyy-MM-dd"), hasta = hoy.ToString("yyyy-MM-dd"), area = v.Area,
+    })!;
+
+    string Plural(string prenda) => prenda switch { "gorra" => "gorras", "mandil" => "mandiles", _ => prenda };
+    // El hallazgo solo se dice si UNA prenda domina: con empate no hay una sola causa que señalar.
+    var masFalta = v.Faltas.Count > 1 && v.Faltas[0].Valor > v.Faltas[1].Valor ? v.Faltas[0] : null;
+    var horaMasBaja = v.PorHora.Where(p => p.Valor is not null).MinBy(p => p.Valor);
+    var diaTarjetas = t.EsHoy ? "hoy" : "el " + t.Dia.ToString("d 'de' MMMM", mx);
+}
+
+@* Parcial: toda la pantalla (filtros incluidos) se reemplaza al filtrar, para que un atajo como
+   "7 días" tambien cambie las fechas que se ven en los campos. hx-indicator atenua lo que hay
+   mientras llega lo nuevo, sin saltos. *@
+<div id="tableros" class="tableros">
+
+    <form method="get" class="filtros" role="search" aria-label="Filtrar tableros"
+          hx-get="@Url.Page("/Tableros/Index")" hx-trigger="change, submit" hx-target="#tableros"
+          hx-swap="outerHTML" hx-push-url="true" hx-indicator="#tableros">
+        <div class="filtros__atajos" role="group" aria-label="Periodo">
+            @foreach (var (texto, desde) in atajos)
+            {
+                var activo = v.Desde == desde && v.Hasta == hoy;
+                <a class="btn btn-sm @(activo ? "btn-primary" : "btn-outline-primary")" href="@UrlAtajo(desde)"
+                   hx-get="@UrlAtajo(desde)" hx-target="#tableros" hx-swap="outerHTML" hx-push-url="true"
+                   hx-indicator="#tableros" aria-current="@(activo ? "true" : null)">@texto</a>
+            }
+        </div>
+        <div class="filtros__campo">
+            <label for="t-desde" class="form-label">Desde</label>
+            <input id="t-desde" name="desde" type="date" class="form-control" value="@v.Desde.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="filtros__campo">
+            <label for="t-hasta" class="form-label">Hasta</label>
+            <input id="t-hasta" name="hasta" type="date" class="form-control" value="@v.Hasta.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="filtros__campo">
+            <label for="t-area" class="form-label">Área</label>
+            <select id="t-area" name="area" class="form-select" asp-items="Model.Areas">
+                <option value="">Todas</option>
+            </select>
+        </div>
+        <div class="filtros__acciones">
+            <button type="submit" class="btn btn-primary">Aplicar</button>
+        </div>
+    </form>
+
+    <div class="tableros__contenido">
+        <p class="tableros__periodo">
+            Del @v.Desde.ToString(v.Desde.Year == v.Hasta.Year ? "d 'de' MMMM" : "d 'de' MMMM 'de' yyyy", mx) al @v.Hasta.ToString("d 'de' MMMM 'de' yyyy", mx)
+            · @(v.NombreArea ?? "todas las áreas") · @v.TotalVerificaciones verificación(es)
+        </p>
+
+        @* ---------- Tarjetas ---------- *@
+        <div class="tarjetas">
+            <section class="tarjeta" aria-labelledby="tj-verif">
+                <h2 id="tj-verif" class="tarjeta__etiqueta">Verificaciones de @diaTarjetas</h2>
+                <p class="tarjeta__valor">@t.Verificaciones</p>
+                <p class="tarjeta__nota">@(t.EsHoy ? t.Dia.ToString("dddd d 'de' MMMM", mx) : "último día del periodo")</p>
+            </section>
+            <section class="tarjeta" aria-labelledby="tj-cumpl">
+                <h2 id="tj-cumpl" class="tarjeta__etiqueta">Cumplimiento de @diaTarjetas</h2>
+                <p class="tarjeta__valor">@(t.Porcentaje is { } pc ? pc.ToString("0") + " %" : "—")</p>
+                <p class="tarjeta__nota">
+                    @(t.Verificaciones == 0 ? "Sin verificaciones todavía" : $"{t.Cumplen} de {t.Verificaciones} cumplieron")
+                </p>
+            </section>
+            <section class="tarjeta" aria-labelledby="tj-pend">
+                <h2 id="tj-pend" class="tarjeta__etiqueta">Empleados que no han pasado el chequeo</h2>
+                <p class="tarjeta__valor">@t.Pendientes <span class="tarjeta__de">de @t.Activos</span></p>
+                <p class="tarjeta__nota">@t.SinVerificar sin verificarse · @t.SinCumplir no han cumplido</p>
+            </section>
+        </div>
+
+        @if (v.TotalVerificaciones == 0)
+        {
+            <p class="tableros__vacio">No hay verificaciones en este periodo@(v.NombreArea is null ? "" : " para " + v.NombreArea). Pruebe con un periodo más amplio.</p>
+        }
+        else
+        {
+            <div class="graficas">
+                @* 1. Por dia *@
+                <section class="grafica-tarjeta" aria-labelledby="g-dia">
+                    <h2 id="g-dia" class="grafica-tarjeta__titulo">Cumplimiento por día</h2>
+                    <p class="grafica-tarjeta__sub">Porcentaje de verificaciones que cumplieron cada día. Los días sin verificaciones quedan en blanco.</p>
+                    <partial name="_GraficaLinea" model="v.PorDia" />
+                    <partial name="_TablaDatos" model="@(new TablaDatos("Día", v.PorDia))" />
+                </section>
+
+                @* 3. Que prenda falta mas (el mas accionable, va arriba) *@
+                <section class="grafica-tarjeta" aria-labelledby="g-faltas">
+                    <h2 id="g-faltas" class="grafica-tarjeta__titulo">Qué prenda falta más</h2>
+                    <p class="grafica-tarjeta__sub">
+                        Veces que faltó cada prenda y en qué parte de los @v.TotalIncumplimientos incumplimientos.
+                        Un incumplimiento puede deber más de una prenda.
+                    </p>
+                    @if (v.TotalIncumplimientos == 0)
+                    {
+                        <p class="grafica-tarjeta__nota">No hubo incumplimientos en este periodo.</p>
+                    }
+                    else
+                    {
+                        <partial name="_GraficaRanking" model="v.Faltas" />
+                        @if (masFalta is { Porcentaje: >= 60 })
+                        {
+                            <p class="grafica-tarjeta__hallazgo">
+                                En el @masFalta.Porcentaje.ToString("0") % de los incumplimientos faltó <strong>@masFalta.Etiqueta</strong>.
+                                Antes de pensar en disciplina, conviene revisar si hay @Plural(masFalta.Etiqueta) suficientes.
+                            </p>
+                        }
+                        <details class="tabla-datos">
+                            <summary>Ver datos en tabla</summary>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr><th scope="col">Prenda</th><th scope="col" class="text-end">Veces que faltó</th><th scope="col" class="text-end">De los incumplimientos</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var b in v.Faltas)
+                                    {
+                                        <tr><th scope="row">@b.Etiqueta</th><td class="text-end">@b.Valor</td><td class="text-end">@b.Porcentaje.ToString("0") %</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </details>
+                    }
+                </section>
+
+                @* 2. Por area (con un area filtrada, una sola columna no dice nada: va el numero) *@
+                <section class="grafica-tarjeta" aria-labelledby="g-area">
+                    <h2 id="g-area" class="grafica-tarjeta__titulo">Cumplimiento por área</h2>
+                    @if (v.PorArea.Count == 1)
+                    {
+                        var unica = v.PorArea[0];
+                        <p class="grafica-tarjeta__sub">Solo hay datos de un área en este filtro.</p>
+                        <p class="cifra">@unica.Valor!.Value.ToString("0") %</p>
+                        <p class="grafica-tarjeta__nota">@unica.Cumplen de @unica.Total verificaciones cumplieron en @unica.Etiqueta.</p>
+                    }
+                    else
+                    {
+                        <p class="grafica-tarjeta__sub">Porcentaje de verificaciones que cumplieron en cada área.</p>
+                        <partial name="_GraficaColumnas" model="@(new GraficaColumnas(v.PorArea, "Porcentaje de cumplimiento por área"))" />
+                        <partial name="_TablaDatos" model="@(new TablaDatos("Área", v.PorArea))" />
+                    }
+                </section>
+
+                @* 4. Por hora *@
+                <section class="grafica-tarjeta" aria-labelledby="g-hora">
+                    <h2 id="g-hora" class="grafica-tarjeta__titulo">Cumplimiento por hora del día</h2>
+                    <p class="grafica-tarjeta__sub">
+                        Para ver si baja al final del turno.
+                        @if (horaMasBaja is not null && v.PorHora.Count(p => p.Valor is not null) > 1)
+                        {
+                            <text>La hora más baja: <strong>@(horaMasBaja.Etiqueta):00</strong> (@horaMasBaja.Valor!.Value.ToString("0") %).</text>
+                        }
+                    </p>
+                    <partial name="_GraficaColumnas" model="@(new GraficaColumnas(v.PorHora, "Porcentaje de cumplimiento por hora del día"))" />
+                    <partial name="_TablaDatos" model="@(new TablaDatos("Hora", v.PorHora))" />
+                </section>
+
+                @* 5. Por empleado (a todo lo ancho) *@
+                <partial name="_Empleados" model="v" />
+            </div>
+        }
+
+        <p class="tableros__nota">
+            No hay turnos en el sistema: «empleados que no han pasado el chequeo» cuenta a todos los empleados
+            activos@(v.NombreArea is null ? "" : " de " + v.NombreArea) que @diaTarjetas no tienen una verificación que cumpla.
+        </p>
+    </div>
+</div>

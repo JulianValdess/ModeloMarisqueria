@@ -1,0 +1,1428 @@
+/* =========================================================
+   Panel de Higiene — estilos propios sobre Bootstrap 5.
+   Aqui va solo lo que Bootstrap no trae: fuentes, iconos,
+   menu, marcador de posicion, inicio y la pantalla de Estacion.
+   ========================================================= */
+
+/* ---------- Fuentes (locales, licencia OFL: ver lib/fuentes) ---------- */
+@font-face {
+  font-family: "Mulish";
+  src: url("../lib/fuentes/mulish-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../lib/fuentes/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bs-body-font-family: "Mulish", system-ui, sans-serif;
+  --bs-font-monospace: "JetBrains Mono", ui-monospace, monospace;
+  --bs-body-bg: #f6f8fa;
+  --color-marca: #0b5d7a;     /* azul petroleo: mar, limpieza */
+  --color-cumple: #198754;    /* verde de Bootstrap */
+  --color-falta: #dc3545;     /* rojo de Bootstrap */
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* Todo el panel usa el ancho completo de la pantalla, con un margen lateral que crece con
+   ella. Contenido y pie se alinean con el mismo margen. */
+.contenido {
+  width: 100%;
+  padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+h1 {
+  font-weight: 800;
+}
+
+.btn:focus-visible,
+.form-control:focus {
+  box-shadow: 0 0 0 0.2rem #fff, 0 0 0 0.4rem var(--color-marca);
+}
+
+/* ---------- Iconos (sprite de Lucide) ---------- */
+.icono {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  vertical-align: -0.2em;
+}
+
+.icono--marca {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--color-marca);
+}
+
+.icono--grande {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+/* ---------- Menu ---------- */
+.navbar-brand {
+  font-weight: 800;
+  color: var(--color-marca);
+}
+
+.menu__enlace {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding-inline: 0.75rem !important;
+}
+
+.menu__enlace.active {
+  color: #fff !important;
+  background: var(--color-marca);
+}
+
+.pie {
+  padding-block: 1rem;
+  font-size: 0.875rem;
+}
+
+/* ---------- Marcador de posicion ---------- */
+.marcador {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
+  background: #fff;
+  border: 2px dashed var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.marcador__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--bs-body-color);
+}
+
+.marcador__texto {
+  margin: 0;
+  max-width: 40rem;
+}
+
+/* ---------- Inicio ---------- */
+.inicio__resumen {
+  max-width: 48rem;
+  font-size: 1.2rem;
+}
+
+.inicio__secciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); /* las tarjetas crecen hasta llenar el renglon */
+  gap: 1rem;
+  padding: 0;
+  margin-top: 2rem;
+  list-style: none;
+}
+
+.tarjeta-seccion {
+  display: grid;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 1.5rem;
+  color: inherit;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.tarjeta-seccion:hover,
+.tarjeta-seccion:focus-visible {
+  border-color: var(--color-marca);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.08);
+}
+
+.tarjeta-seccion .icono {
+  color: var(--color-marca);
+}
+
+.tarjeta-seccion__titulo {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.tarjeta-seccion__texto {
+  color: var(--bs-secondary-color);
+}
+
+
+/* =========================================================
+   Estacion: tablet o laptop a la entrada de la cocina.
+   La lee alguien PARADO a un metro: letra muy grande,
+   pocos elementos y objetivos tactiles enormes.
+   ========================================================= */
+.modo-estacion {
+  --estacion-letra: clamp(1.5rem, 2.6vmax, 2.5rem);
+}
+
+.modo-estacion .pie {
+  display: none; /* nada que distraiga */
+}
+
+.modo-estacion main {
+  max-width: none;
+  padding-block: 1.25rem;
+}
+
+.estacion {
+  max-width: 56rem;
+  margin-inline: auto;
+  font-size: var(--estacion-letra);
+  text-align: center;
+}
+
+.estacion__paso {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.estacion__titulo {
+  margin: 0;
+  font-size: clamp(2.25rem, 4.5vmax, 4rem);
+  line-height: 1.1;
+}
+
+.estacion__pasos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+  font-weight: 700;
+}
+
+.estacion__pasos li::before {
+  counter-increment: paso;
+  content: counter(paso);
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.4em;
+  color: #fff;
+  background: var(--color-marca);
+  border-radius: 50%;
+}
+
+/* ---------- Paso 1: numero y teclado ---------- */
+.estacion__captura {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.estacion__etiqueta {
+  font-weight: 700;
+}
+
+.estacion__numero {
+  width: 100%;
+  padding: 0.1em 0.4em;
+  font-family: var(--bs-font-monospace);
+  font-size: clamp(3rem, 6.5vmax, 5.5rem);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-align: center;
+  background: #fff;
+  border: 3px solid var(--bs-border-color);
+  border-radius: 1rem;
+  caret-color: var(--color-marca);
+}
+
+.estacion__numero:focus {
+  outline: none;
+  border-color: var(--color-marca);
+}
+
+.estacion__visor {
+  position: relative;
+}
+
+/* Tapa el recuadro del numero mientras se lee; al tocar una tecla desaparece. */
+.estacion__mensaje {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0.25em 0.75em;
+  font-size: clamp(1rem, 1.9vmax, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+  background: var(--color-falta);
+  border-radius: 1rem;
+}
+
+.teclado {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.teclado__tecla {
+  min-height: clamp(4.5rem, 8.5vh, 6rem); /* objetivo tactil grande */
+  font-family: var(--bs-font-monospace);
+  font-size: clamp(2rem, 4vmax, 3rem);
+  font-weight: 700;
+  color: var(--bs-body-color);
+  background: #fff;
+  border: 2px solid var(--bs-border-color);
+  border-radius: 1rem;
+  touch-action: manipulation; /* sin zoom por doble toque */
+}
+
+.teclado__tecla:active {
+  background: #e9ecef;
+  transform: scale(0.97);
+}
+
+.teclado__tecla:focus-visible {
+  outline: 4px solid var(--color-marca);
+  outline-offset: 2px;
+}
+
+.teclado__tecla--borrar {
+  background: #e9ecef;
+}
+
+.teclado__tecla--confirmar {
+  color: #fff;
+  background: var(--color-cumple);
+  border-color: var(--color-cumple);
+}
+
+.teclado__tecla--confirmar:active {
+  background: #146c43;
+}
+
+.icono--tecla {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ---------- Paso 2: camara ---------- */
+.estacion__empleado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: left;
+}
+
+.estacion__empleado .icono {
+  color: var(--color-marca);
+}
+
+.estacion__nombre {
+  margin: 0;
+  font-size: 1.3em;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.estacion__area {
+  margin: 0;
+  color: var(--bs-secondary-color);
+}
+
+.camara {
+  position: relative;
+  aspect-ratio: 3 / 4; /* vertical, como la tablet */
+  height: 55vh;        /* el ancho sale del alto, para que siempre quepa */
+  max-width: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  background: #212529;
+  border-radius: 1.5rem;
+}
+
+.camara__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;   /* mismo recorte 3:4 que se envia */
+  transform: scaleX(-1); /* como espejo, para que la persona se acomode facil */
+}
+
+.camara__guia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-dasharray: 14 10;
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.8));
+  pointer-events: none;
+}
+
+.camara__indicacion {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 0.5em;
+  font-size: 0.7em;
+  font-weight: 700;
+  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.camara__cuenta {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(8rem, 18vmax, 14rem);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 0 1.5rem rgb(0 0 0 / 0.8);
+}
+
+.camara__destello {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+}
+
+.camara__destello--activo {
+  animation: destello 0.2s ease-out;
+}
+
+@keyframes destello {
+  from { opacity: 0.7; }
+  to { opacity: 0; }
+}
+
+.estacion__estado {
+  margin: 0;
+  font-weight: 700;
+}
+
+.estacion__secundario {
+  justify-self: center;
+  min-width: 14rem;
+  min-height: 4rem;
+  font-size: 0.8em;
+  border-radius: 1rem;
+}
+
+/* ---------- Resultado y error: pantalla completa ---------- */
+.resultado {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  color: #fff;
+  text-align: center;
+  overflow-y: auto;
+}
+
+.resultado--cumple { background: var(--color-cumple); }
+.resultado--falta { background: var(--color-falta); }
+.resultado--error { background: #9a3412; } /* naranja oscuro: no es ni cumple ni falta */
+
+.resultado__contenido {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.resultado__icono {
+  width: clamp(6rem, 14vmax, 10rem);
+  height: clamp(6rem, 14vmax, 10rem);
+  fill: none;
+  stroke: currentColor;
+}
+
+.resultado__nombre {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.5vmax, 3rem);
+  font-weight: 700;
+}
+
+.resultado__titulo {
+  margin: 0;
+  font-size: clamp(3rem, 8vmax, 6.5rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.resultado__detalle {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vmax, 3.25rem);
+  font-weight: 700;
+}
+
+.resultado__imagen {
+  max-height: 30vh;
+  max-width: 100%;
+  border: 4px solid rgb(255 255 255 / 0.85);
+  border-radius: 1rem;
+}
+
+.resultado__imagen:not([src]) {
+  display: none;
+}
+
+.resultado__siguiente {
+  margin: 0;
+  font-size: clamp(1.1rem, 2vmax, 1.5rem);
+  opacity: 0.9;
+}
+
+.resultado__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.resultado__acciones .btn {
+  min-height: 4.5rem;
+  padding-inline: 2rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  border-radius: 1rem;
+}
+
+/* ---------- Laptop o tablet acostada: dos columnas ---------- */
+@media (orientation: landscape) and (min-width: 992px) {
+  .estacion {
+    max-width: 80rem;
+  }
+
+  /* Paso 1: titulo y numero a la izquierda, teclado a la derecha. */
+  #paso-numero {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    column-gap: 3rem;
+  }
+
+  #paso-numero .estacion__titulo,
+  #paso-numero .estacion__pasos {
+    grid-column: 1;
+  }
+
+  #paso-numero .estacion__captura {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  #paso-numero .estacion__pasos {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-self: center;
+  }
+
+  /* Paso 2: camara a la izquierda, datos a la derecha. */
+  .estacion__paso--camara {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 3rem;
+  }
+
+  .estacion__paso--camara .camara {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    height: 72vh;
+  }
+
+  .resultado__contenido {
+    grid-template-columns: auto auto;
+    column-gap: 3rem;
+    text-align: left;
+    justify-items: start;
+  }
+
+  .resultado__imagen {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    max-height: 70vh;
+  }
+}
+
+/* =========================================================
+   Registros: filtros, tabla, paginacion y detalle
+   ========================================================= */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.filtros__campo {
+  flex: 1 1 10rem;
+}
+
+.filtros__campo--ancho {
+  flex-basis: 14rem;
+}
+
+.filtros .form-label {
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.filtros__acciones {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.registros {
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.registros__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.registros__conteo {
+  margin: 0;
+  color: var(--bs-secondary-color);
+}
+
+.registros__vacio {
+  margin: 0;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
+}
+
+.registros__tabla {
+  margin-bottom: 1rem;
+}
+
+/* Todo el renglon es clicable (el enlace usa stretched-link). */
+.fila-con-enlace {
+  position: relative;
+  cursor: pointer;
+}
+
+.registros__fecha {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+
+.fila-con-enlace:hover .registros__fecha,
+.registros__fecha:focus-visible {
+  color: var(--color-marca);
+  text-decoration: underline;
+}
+
+.pagination {
+  --bs-pagination-active-bg: var(--color-marca);
+  --bs-pagination-active-border-color: var(--color-marca);
+  --bs-pagination-color: var(--color-marca);
+  margin: 0;
+}
+
+.aviso-privacidad {
+  max-width: 48rem;
+  margin: 1.5rem auto 0;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
+}
+
+/* ---------- Detalle (dialogo o pagina) ---------- */
+.detalle {
+  width: min(72rem, 95vw);
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.3);
+}
+
+.detalle::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.detalle__contenido {
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: #fff;
+  border-radius: 1rem;
+}
+
+main > .detalle__contenido {
+  border: 1px solid var(--bs-border-color);
+}
+
+.detalle__encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.detalle__titulo {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.detalle__sub {
+  margin: 0;
+  color: var(--bs-secondary-color);
+}
+
+/* La X solo tiene sentido dentro del dialogo. */
+.detalle__cerrar {
+  display: none;
+}
+
+dialog .detalle__cerrar {
+  display: block;
+}
+
+.detalle__cuerpo {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.detalle__figura {
+  margin: 0;
+  text-align: center;
+}
+
+.detalle__imagen {
+  max-width: 100%;
+  max-height: 72vh;
+  border-radius: 0.75rem;
+  border: 1px solid var(--bs-border-color);
+}
+
+.detalle__sin-imagen {
+  padding: 3rem 1rem;
+  color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.75rem;
+}
+
+.detalle__resultado {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #fff;
+  border-radius: 0.75rem;
+}
+
+.detalle__resultado--cumple { background: var(--color-cumple); }
+.detalle__resultado--falta { background: var(--color-falta); }
+
+.detalle__prendas caption {
+  caption-side: top;
+  font-weight: 700;
+  color: var(--bs-body-color);
+}
+
+.detalle__col-confianza {
+  width: 45%;
+}
+
+.confianza {
+  position: relative;
+  display: inline-block;
+  flex: 1;
+  min-width: 4rem;
+  height: 0.75rem;
+  vertical-align: middle;
+  background: #e9ecef;
+  border-radius: 999px;
+}
+
+.confianza__barra {
+  width: var(--confianza);
+  height: 100%;
+  background: #adb5bd;
+  border-radius: 999px;
+}
+
+.confianza__barra--si {
+  background: var(--color-cumple);
+}
+
+/* Linea vertical donde esta el umbral: lo que pasa de ahi cuenta como detectado. */
+.confianza__umbral {
+  position: absolute;
+  top: -0.25rem;
+  bottom: -0.25rem;
+  left: var(--umbral);
+  width: 2px;
+  background: var(--bs-body-color);
+}
+
+.confianza__texto {
+  display: inline-block;
+  width: 3.25rem;
+  text-align: right;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.875rem;
+}
+
+.detalle__ficha {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.detalle__ficha dt {
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+}
+
+.detalle__ficha dd {
+  margin: 0;
+}
+
+@media (min-width: 992px) {
+  .detalle__cuerpo {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.confianza__fila {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.confianza__texto {
+  flex-shrink: 0;
+}
+
+/* Botones primarios con el color del panel (Bootstrap trae su propio azul). */
+.btn-primary {
+  --bs-btn-bg: var(--color-marca);
+  --bs-btn-border-color: var(--color-marca);
+  --bs-btn-hover-bg: #094a62;
+  --bs-btn-hover-border-color: #094a62;
+  --bs-btn-active-bg: #083f54;
+  --bs-btn-active-border-color: #083f54;
+  --bs-btn-disabled-bg: var(--color-marca);
+  --bs-btn-disabled-border-color: var(--color-marca);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--color-marca);
+  --bs-btn-border-color: var(--color-marca);
+  --bs-btn-hover-bg: var(--color-marca);
+  --bs-btn-hover-border-color: var(--color-marca);
+  --bs-btn-active-bg: var(--color-marca);
+  --bs-btn-active-border-color: var(--color-marca);
+}
+
+/* =========================================================
+   Tableros: tarjetas y graficas SVG (sin librerias)
+   Una sola serie por grafica = un solo color (--color-dato,
+   validado: luminosidad, saturacion y contraste >= 3:1).
+   Los textos usan colores de texto, nunca el del dato.
+   ========================================================= */
+:root {
+  --color-dato: #0b7fa8;
+  --color-cuadricula: #e9ecef;
+}
+
+.filtros__atajos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  flex-basis: 100%;
+}
+
+.tableros__contenido {
+  transition: opacity 0.15s;
+}
+
+/* Mientras llegan los datos nuevos se atenua lo que hay (sin esqueletos ni saltos). */
+.tableros.htmx-request .tableros__contenido {
+  opacity: 0.5;
+}
+
+.tableros__periodo {
+  color: var(--bs-secondary-color);
+}
+
+.tableros__vacio,
+.tableros__nota {
+  color: var(--bs-secondary-color);
+}
+
+.tableros__vacio {
+  padding: 2rem 1rem;
+  text-align: center;
+  background: #fff;
+  border: 1px dashed var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.tableros__nota {
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.tarjeta,
+.grafica-tarjeta {
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.tarjeta__etiqueta {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--bs-secondary-color);
+}
+
+.tarjeta__valor {
+  margin: 0.25rem 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.tarjeta__de {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+}
+
+.tarjeta__nota {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.graficas {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 992px) {
+  .graficas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grafica-tarjeta--ancha {
+    grid-column: 1 / -1;
+  }
+}
+
+.grafica-tarjeta__titulo {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.grafica-tarjeta__sub,
+.grafica-tarjeta__nota {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.grafica-tarjeta__hallazgo {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.75rem;
+}
+
+.cifra {
+  margin: 1rem 0 0.25rem;
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---------- SVG ---------- */
+.grafica {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--bs-body-font-family);
+}
+
+.grafica__cuadricula line,
+.grafica__eje {
+  stroke: var(--color-cuadricula);
+  stroke-width: 1;
+}
+
+.grafica__eje-y,
+.grafica__eje-x,
+.grafica__categoria {
+  font-size: 12px;
+  fill: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+  dominant-baseline: middle;
+}
+
+.grafica__eje-y { text-anchor: end; }
+.grafica__eje-x { text-anchor: middle; }
+
+.grafica__categoria {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--bs-body-color);
+  text-anchor: end;
+}
+
+.grafica__linea {
+  fill: none;
+  stroke: var(--color-dato);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.grafica__area {
+  fill: var(--color-dato);
+  opacity: 0.1;
+}
+
+/* Punto con un anillo de 2px del color del fondo, para que se lea sobre la linea. */
+.grafica__marca {
+  fill: var(--color-dato);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.grafica__barra {
+  fill: var(--color-dato);
+  transition: opacity 0.1s;
+}
+
+.grafica__valor {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--bs-body-color);
+  text-anchor: middle;
+}
+
+.grafica__valor--fin {
+  text-anchor: start;
+  dominant-baseline: middle;
+}
+
+.grafica__valor--lado {
+  text-anchor: start;
+  dominant-baseline: middle;
+}
+
+/* Zona de hover/foco: invisible, mas grande que la marca. */
+.grafica__zona {
+  fill: transparent;
+}
+
+.grafica__guia {
+  stroke: var(--bs-secondary-color);
+  stroke-width: 1;
+  opacity: 0;
+}
+
+.grafica__punto:hover .grafica__guia,
+.grafica__punto:focus .grafica__guia {
+  opacity: 0.6;
+}
+
+.grafica__punto:hover .grafica__marca,
+.grafica__punto:focus .grafica__marca {
+  r: 6;
+}
+
+.grafica__columna:hover .grafica__barra,
+.grafica__columna:focus .grafica__barra {
+  opacity: 0.75;
+}
+
+.grafica__columna:hover .grafica__zona,
+.grafica__columna:focus .grafica__zona {
+  fill: rgb(0 0 0 / 0.03);
+}
+
+.grafica__punto:focus,
+.grafica__columna:focus {
+  outline: none;
+}
+
+.grafica__punto:focus-visible .grafica__zona,
+.grafica__columna:focus-visible .grafica__zona {
+  stroke: var(--color-marca);
+  stroke-width: 2;
+}
+
+.globo-grafica {
+  position: absolute;
+  z-index: 1080;
+  max-width: 20rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  background: #212529;
+  border-radius: 0.5rem;
+  pointer-events: none;
+}
+
+.tabla-datos {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.tabla-datos summary {
+  color: var(--color-marca);
+  cursor: pointer;
+}
+
+.tabla-datos table {
+  margin: 0.5rem 0 0;
+}
+
+/* Las graficas de Tableros van dos por renglon aunque haya mucho ancho: con cuatro, la
+   letra de los ejes queda de ~8px y no se lee. */
+
+/* ---------- Cumplimiento por empleado ---------- */
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.leyenda .tira__dia {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.empleados-tabla {
+  margin: 0;
+  font-size: 0.925rem;
+}
+
+.empleados-tabla th[scope="row"] {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.empleados-tabla__barra {
+  min-width: 12rem;
+}
+
+.empleados-tabla__tira {
+  width: 40%;
+  min-width: 16rem;
+}
+
+.empleados-tabla__rango {
+  margin-left: 0.5rem;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color);
+}
+
+/* Barra de cumplimiento dentro de la tabla: pista gris y relleno del color del dato. */
+.barra-celda {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.barra-celda__pista {
+  flex: 1;
+  height: 0.625rem;
+  background: var(--color-cuadricula);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-celda__relleno {
+  height: 100%;
+  background: var(--color-dato);
+  border-radius: 0 4px 4px 0;
+}
+
+.barra-celda__valor {
+  width: 3rem;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.incidencias {
+  display: inline-block;
+  min-width: 2rem;
+  padding: 0.1rem 0.5rem;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Texto oscuro sobre fondo rojo claro: el numero se lee, no depende del color. */
+.incidencias--si {
+  color: #842029;
+  background: #f8d7da;
+}
+
+.barra-celda:focus-visible,
+.incidencias:focus-visible {
+  outline: 2px solid var(--color-marca);
+  outline-offset: 2px;
+}
+
+/* Tira: un cuadro por dia, con 2px de separacion. */
+.tira {
+  display: grid;
+  grid-template-columns: repeat(var(--dias), minmax(4px, 1fr));
+  gap: 2px;
+}
+
+.tira__dia {
+  display: inline-block;
+  height: 1.25rem;
+  border-radius: 2px;
+}
+
+.tira__dia--incidencia { background: var(--color-falta); }
+.tira__dia--cumplio { background: var(--color-dato); }
+.tira__dia--vacio { box-shadow: inset 0 0 0 1px var(--bs-border-color); }
+
+.tira__dia:hover {
+  outline: 2px solid var(--bs-body-color);
+  outline-offset: 1px;
+}
+
+/* =========================================================
+   Catalogos: Empleados y Areas
+   ========================================================= */
+.encabezado-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.encabezado-pagina h1 {
+  margin: 0;
+}
+
+.acciones-fila {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+/* Lo dado de baja o inactivo se ve apagado, pero se sigue leyendo. */
+.fila-inactiva > * {
+  color: var(--bs-secondary-color);
+}
+
+/* ---------- Formularios de alta y edicion ---------- */
+.formulario {
+  max-width: 40rem;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.formulario__campo {
+  margin-bottom: 1.25rem;
+}
+
+.formulario__corto {
+  max-width: 20rem;
+}
+
+.formulario fieldset {
+  border: 0;
+  padding: 0;
+}
+
+.formulario__acciones {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.field-validation-error,
+.text-danger:not(:empty) {
+  display: block;
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+/* ---------- Casillas de prendas obligatorias ---------- */
+/* El mensaje (Guardado / error) va DEBAJO de las casillas y con su espacio reservado: si
+   apareciera a un lado, empujaria las casillas y el siguiente clic caeria en otra. */
+.requisitos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.requisitos__grupo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Cada prenda es una casilla grande con forma de boton: facil de tocar y de leer. */
+.requisitos__prenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 8.5rem;
+  min-height: 2.75rem;
+  justify-content: center;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+  background: #fff;
+  border: 2px solid var(--bs-border-color);
+  border-radius: 0.75rem;
+}
+
+.requisitos__marca {
+  visibility: hidden; /* la palomita solo se ve cuando esta marcada */
+}
+
+.btn-check:checked + .requisitos__prenda {
+  color: #fff;
+  background: var(--color-marca);
+  border-color: var(--color-marca);
+}
+
+.btn-check:checked + .requisitos__prenda .requisitos__marca {
+  visibility: visible;
+}
+
+.btn-check:focus-visible + .requisitos__prenda {
+  outline: 3px solid var(--color-marca);
+  outline-offset: 2px;
+}
+
+.requisitos__estado {
+  min-height: 1.35em;
+  font-size: 0.875rem;
+}
+
+/* Mientras htmx guarda, el renglon se atenua un poco. */
+.requisitos.htmx-request {
+  opacity: 0.6;
+}
+
+/* =========================================================
+   Logo de la marisqueria
+   ========================================================= */
+.marca__logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+}
+
+/* Fondo de todo el panel: el contorno del logo en blanco y negro, muy tenue y fijo, para que se
+   note la marca sin estorbar la lectura. Queda DETRAS del contenido (z-index -1) y las tarjetas
+   y tablas son blancas, asi que solo asoma en los huecos. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("../img/fondo-contorno.png") no-repeat center 58% / auto min(78vh, 900px);
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+/* En la impresion no hace falta. */
+@media print {
+  body::before {
+    display: none;
+  }
+}

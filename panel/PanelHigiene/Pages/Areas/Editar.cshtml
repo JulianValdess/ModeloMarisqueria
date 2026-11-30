@@ -1,0 +1,56 @@
+@page "{id:int?}"
+@model PanelHigiene.Pages.Areas.EditarModel
+@using PanelHigiene.Modelos
+@{
+    ViewData["Title"] = Model.EsNuevo ? "Nueva área" : "Editar área";
+}
+
+<p><a asp-page="Index">← Volver a Áreas</a></p>
+<h1>@ViewData["Title"]</h1>
+
+<form method="post" class="formulario" novalidate>
+    <div class="formulario__campo">
+        <label asp-for="Formulario.Nombre" class="form-label"></label>
+        <input asp-for="Formulario.Nombre" class="form-control formulario__corto" autocomplete="off" autofocus="@Model.EsNuevo" />
+        <span asp-validation-for="Formulario.Nombre" class="text-danger"></span>
+    </div>
+
+    <fieldset class="formulario__campo">
+        <legend class="form-label fs-6 fw-semibold">Prendas obligatorias</legend>
+        <div class="requisitos__grupo">
+            @foreach (var prenda in Enum.GetValues<ClasePrenda>())
+            {
+                var idCasilla = $"req-{prenda}";
+                <input type="checkbox" class="btn-check" id="@idCasilla" name="Formulario.Obligatorias" value="@prenda"
+                       autocomplete="off" checked="@Model.Formulario.Obligatorias.Contains(prenda.ToString())" />
+                <label class="btn requisitos__prenda" for="@idCasilla">
+                    @Html.Icono("check", "icono requisitos__marca") @prenda
+                </label>
+            }
+        </div>
+        <div class="form-text">Al menos una. Las verificaciones anteriores conservan lo que se exigía en su momento.</div>
+        <span asp-validation-for="Formulario.Obligatorias" class="text-danger"></span>
+    </fieldset>
+
+    <div class="formulario__campo form-check form-switch">
+        <input asp-for="Formulario.Activa" class="form-check-input" role="switch" />
+        <label asp-for="Formulario.Activa" class="form-check-label">Área activa</label>
+        <div class="form-text">
+            A un área inactiva no se le pueden asignar empleados nuevos.
+            @if (!Model.EsNuevo)
+            {
+                <text>Hoy tiene @Model.EmpleadosActivos empleado(s) activo(s).</text>
+            }
+        </div>
+        <span asp-validation-for="Formulario.Activa" class="text-danger d-block"></span>
+    </div>
+
+    <div class="formulario__acciones">
+        <button type="submit" class="btn btn-primary">@(Model.EsNuevo ? "Dar de alta" : "Guardar cambios")</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

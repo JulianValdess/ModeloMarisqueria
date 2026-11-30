@@ -1,0 +1,110 @@
+@page
+@model PanelHigiene.Pages.Estacion.IndexModel
+@{
+    ViewData["Title"] = "Estación";
+    // Letra grande y acomodo para tablet en vertical (ver .modo-estacion en site.css).
+    ViewData["ClaseCuerpo"] = "modo-estacion";
+}
+
+@* Pantalla de captura. Todo el flujo es JavaScript (wwwroot/js/estacion.js): aqui NO se usa htmx,
+   porque hay camara, rafaga de cuadros y sintesis de voz. Cada paso es un bloque que el script
+   muestra u oculta con el atributo hidden. *@
+<section id="estacion" class="estacion"
+         data-url-empleado="@Url.Page("Index", "Empleado")"
+         data-url-verificar="@Url.Page("Index", "Verificar")"
+         data-dispositivo="@Model.DispositivoPorDefecto">
+
+    @Html.AntiForgeryToken()
+
+    @* ---------- Paso 1: numero de empleado ---------- *@
+    <div id="paso-numero" class="estacion__paso">
+        <h1 class="estacion__titulo">Verificación de equipo</h1>
+        <ol class="estacion__pasos">
+            <li>Escriba su número</li>
+            <li>Mírese a la cámara</li>
+            <li>Escuche el resultado</li>
+        </ol>
+
+        <form id="form-numero" class="estacion__captura" autocomplete="off">
+            <label for="numero" class="estacion__etiqueta">Número de empleado</label>
+            @* inputmode="none": en la tablet no sale el teclado del sistema; se usa el de abajo.
+               En una laptop se puede escribir con el teclado normal. *@
+            @* El mensaje de error se pone ENCIMA del numero (no debajo) para que el teclado no se
+               mueva: si se moviera, la persona tocaria otra tecla sin querer. *@
+            <div class="estacion__visor">
+                <input id="numero" name="numero" class="estacion__numero" inputmode="none"
+                       maxlength="10" pattern="[0-9]*" placeholder="0000" aria-describedby="mensaje-numero" autofocus />
+                <p id="mensaje-numero" class="estacion__mensaje" role="alert" hidden></p>
+            </div>
+
+            <div class="teclado" role="group" aria-label="Teclado numérico">
+                @for (var d = 1; d <= 9; d++)
+                {
+                    <button type="button" class="teclado__tecla" data-digito="@d">@d</button>
+                }
+                <button type="button" class="teclado__tecla teclado__tecla--borrar" data-accion="borrar" aria-label="Borrar">
+                    @Html.Icono("delete", "icono icono--tecla")
+                </button>
+                <button type="button" class="teclado__tecla" data-digito="0">0</button>
+                <button type="submit" class="teclado__tecla teclado__tecla--confirmar" aria-label="Confirmar">
+                    @Html.Icono("check", "icono icono--tecla")
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @* ---------- Paso 2: camara, cuenta regresiva y rafaga ---------- *@
+    <div id="paso-camara" class="estacion__paso estacion__paso--camara" hidden>
+        <div class="estacion__empleado">
+            @Html.Icono("user-round", "icono icono--grande")
+            <div>
+                <p id="empleado-nombre" class="estacion__nombre"></p>
+                <p id="empleado-area" class="estacion__area"></p>
+            </div>
+        </div>
+
+        <div class="camara">
+            <video id="video" class="camara__video" playsinline muted></video>
+            @* Guia de encuadre: cabeza arriba y el cuerpo hasta la cadera, que es el borde de abajo. *@
+            <svg class="camara__guia" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <ellipse cx="150" cy="95" rx="48" ry="58" />
+                <path d="M40 400 L40 250 Q40 185 105 172 L125 168 Q150 182 175 168 L195 172 Q260 185 260 250 L260 400" />
+            </svg>
+            <p class="camara__indicacion">Colóquese dentro de la silueta, de la cadera para arriba</p>
+            <div id="cuenta" class="camara__cuenta" aria-live="assertive" hidden></div>
+            <div id="destello" class="camara__destello" hidden></div>
+        </div>
+
+        <p id="estado-camara" class="estacion__estado" aria-live="polite">Encendiendo la cámara…</p>
+        <button id="boton-cancelar" type="button" class="btn btn-outline-secondary estacion__secundario">Cancelar</button>
+    </div>
+
+    @* ---------- Resultado: pantalla completa, verde o rojo ---------- *@
+    <div id="resultado" class="resultado" role="alertdialog" aria-modal="true" aria-labelledby="resultado-titulo" hidden>
+        <div class="resultado__contenido">
+            <svg class="resultado__icono" aria-hidden="true"><use id="resultado-icono" href="/lib/lucide/iconos.svg#circle-check"></use></svg>
+            <p id="resultado-nombre" class="resultado__nombre"></p>
+            <p id="resultado-titulo" class="resultado__titulo"></p>
+            <p id="resultado-detalle" class="resultado__detalle"></p>
+            <img id="resultado-imagen" class="resultado__imagen" alt="Foto de la verificación con las prendas marcadas" />
+            <p class="resultado__siguiente">Siguiente persona en <span id="resultado-segundos">5</span>…</p>
+        </div>
+    </div>
+
+    @* ---------- Error del servicio o de la camara: no se guardo nada ---------- *@
+    <div id="error" class="resultado resultado--error" role="alertdialog" aria-modal="true" aria-labelledby="error-titulo" hidden>
+        <div class="resultado__contenido">
+            @Html.Icono("triangle-alert", "resultado__icono")
+            <p id="error-titulo" class="resultado__titulo">No se pudo verificar</p>
+            <p id="error-detalle" class="resultado__detalle"></p>
+            <div class="resultado__acciones">
+                <button id="boton-reintentar" type="button" class="btn btn-light btn-lg">Intentar de nuevo</button>
+                <button id="boton-salir" type="button" class="btn btn-outline-light btn-lg">Volver al inicio</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/estacion.js" asp-append-version="true"></script>
+}
