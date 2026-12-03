@@ -19,9 +19,9 @@ def test_sin_obligatorias_cuentan_las_tres():
 
 
 def test_solo_falta_lo_que_exige_el_area():
-    # Servicio a mesas: no pide cubrebocas.
-    assert texto_franja(prendas(True, False, False), ["gorra", "mandil"]) == ("FALTA: mandil", False)
-    assert texto_franja(prendas(True, False, True), ["gorra", "mandil"]) == ("COMPLETO: gorra, mandil", True)
+    # Servicio a mesas: no pide mandil.
+    assert texto_franja(prendas(True, False, False), ["gorra", "cubrebocas"]) == ("FALTA: cubrebocas", False)
+    assert texto_franja(prendas(True, True, False), ["gorra", "cubrebocas"]) == ("COMPLETO: gorra, cubrebocas", True)
 
 
 def test_area_que_no_exige_nada():

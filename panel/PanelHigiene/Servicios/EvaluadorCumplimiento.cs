@@ -6,7 +6,7 @@ public record ResultadoCumplimiento(bool Cumple, IReadOnlyList<ClasePrenda> Falt
 
 /// <summary>
 /// Cruza lo que detecto el modelo contra lo que exige el area del empleado (RequisitosArea).
-/// Solo cuentan las prendas OBLIGATORIAS del area: si Servicio a mesas no pide cubrebocas,
+/// Solo cuentan las prendas OBLIGATORIAS del area: si Servicio a mesas no pide mandil,
 /// no importa si lo trae o no.
 /// </summary>
 public static class EvaluadorCumplimiento
