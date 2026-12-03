@@ -24,6 +24,44 @@ voz el resultado.
 
 `modelo/` es de otra persona: no lo modifiques salvo que se pida explícitamente.
 
+## Entregables y fecha
+
+- **Fecha límite: miércoles 9 de diciembre de 2026.**
+- Se entrega: reporte en PDF, código fuente completo, modelo entrenado, repositorio en GitHub y
+  dataset publicado en Mendeley Data.
+- Los archivos de entrega se nombran `26b_IASC_PF_<NombreCompleto>.pdf` y
+  `26b_IASC_PF_<NombreCompleto>.py`.
+- Hay que **aplicar Y ANALIZAR** cuatro técnicas: **Dropout**, **Batch Normalization**, **aumento
+  de datos** y **aprendizaje transferido**. No basta con usarlas: el reporte explica su efecto.
+
+## Reparto por carpeta
+
+| Persona | Carpetas |
+|---|---|
+| Julián | `panel/`, `app-movil/`, `servicio-ia/` |
+| Maryjose | `modelo/` (dataset, entrenamiento, pesos y métricas) |
+
+Nadie toca la carpeta del otro sin avisar.
+
+## Decisiones de arquitectura ya tomadas
+
+No se vuelven a discutir salvo que el usuario lo pida.
+
+- **El modelo corre en un servicio de Python aparte** (`servicio-ia/`), no dentro del panel. **No
+  se exporta a ONNX:** se queda como `.pt` y se carga con ultralytics.
+- **La app Flutter nunca habla con el servicio de Python:** todo pasa por la Web API de .NET.
+- **Flutter compila solo para Android;** no se configura iOS por no tener Mac.
+- **Voceo en el panel con `speechSynthesis` del navegador.** El parlante se empareja por Bluetooth
+  a nivel del sistema operativo: no se programa nada de Bluetooth. (La app móvil usa `flutter_tts`.)
+- **Qué prendas exige cada área vive en la tabla `RequisitosArea`**, no fijo en el código.
+  Cocina exige las tres; Servicio a mesas exige gorra y cubrebocas (así lo siembra
+  `SembradorDatos`, que solo actúa con la base vacía).
+- **Modelo base: YOLOv8n.** YOLO12m se usa solo como corrida de comparación.
+- **Partición del dataset: 80/20 POR PERSONA**, con dos personas apartadas solo para validación
+  (la misma persona nunca queda en entrenamiento y validación a la vez).
+- **Entrenamiento:** semilla fija 42, paro anticipado con paciencia 40; se guardan `best.pt` y
+  `last.pt`.
+
 ## Servicio IA (`servicio-ia/`)
 
 - Python **3.13**, FastAPI, ultralytics. Entorno virtual en `servicio-ia/.venv` (no va en git);
@@ -42,6 +80,33 @@ voz el resultado.
 - El modelo real valida que sus clases sean exactamente `gorra`, `cubrebocas`, `mandil`; si no,
   `/salud` da el error y `/detectar` responde 503.
 - Pruebas: `pytest` desde `servicio-ia/`. Las del modo real fabrican un `.pt` con pesos al azar.
+
+## Contrato del servicio de IA
+
+`POST /detectar` (multipart: `imagenes` repetido, `umbral` y `obligatorias` opcionales) responde
+exactamente esto (`app/esquemas.py`, `RespuestaDeteccion`):
+
+```json
+{
+  "version_modelo": "simulado-0.1",
+  "umbral": 0.5,
+  "cuadros_evaluados": 3,
+  "detecciones": [
+    {"clase": "gorra", "detectado": true, "confianza": 0.91, "caja": [120, 40, 260, 150]},
+    {"clase": "cubrebocas", "detectado": false, "confianza": 0.12, "caja": null},
+    {"clase": "mandil", "detectado": true, "confianza": 0.88, "caja": [95, 210, 320, 480]}
+  ],
+  "imagen_anotada_base64": "..."
+}
+```
+
+- `detecciones` trae **siempre las tres prendas, en ese orden** (gorra, cubrebocas, mandil).
+- `caja` es `[x1, y1, x2, y2]` en píxeles de la imagen anotada; `null` si no se detectó.
+- `imagen_anotada_base64` es un JPEG: la evidencia que guarda el panel.
+- Errores: 400 (archivo que no es imagen, demasiadas o prenda desconocida en `obligatorias`),
+  422 (falta `imagenes` o umbral fuera de rango), 503 (modelo no cargado).
+- **Si el modelo produce otra cosa** (otras clases, otro formato de salida, otra versión de
+  ultralytics), **se ajusta en el servicio y NUNCA en el panel.** El panel solo conoce este JSON.
 
 ## Reglas
 
@@ -307,6 +372,16 @@ voz el resultado.
 - **`INSTALACION.md`** es la guía para una PC nueva sin nada instalado. **Regla del usuario: se
   actualiza en el mismo commit** de cualquier cambio que agregue un programa, versión, paso,
   configuración, puerto o variable.
+
+## Qué no va a git
+
+| Qué | Dónde se publica |
+|---|---|
+| Pesos del modelo (`*.pt`) | Release de GitHub |
+| Dataset (imágenes y etiquetas) | Mendeley Data |
+| Capturas de evidencia (`evidencias/` del panel) | Se quedan locales; no se publican |
+
+Ya están en `.gitignore`.
 
 ## Git
 

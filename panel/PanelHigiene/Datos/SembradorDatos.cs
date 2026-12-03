@@ -28,7 +28,7 @@ public static class SembradorDatos
         // Que prendas exige cada area. Se guardan las tres en cada una, con su bandera.
         AgregarRequisitos(cocina, gorra: true, cubrebocas: true, mandil: true);
         AgregarRequisitos(barra, gorra: true, cubrebocas: true, mandil: true);
-        AgregarRequisitos(servicio, gorra: true, cubrebocas: false, mandil: true);
+        AgregarRequisitos(servicio, gorra: true, cubrebocas: true, mandil: false);
 
         bd.Areas.AddRange(cocina, barra, servicio);
 

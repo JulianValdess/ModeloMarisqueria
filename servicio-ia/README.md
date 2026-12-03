@@ -74,7 +74,7 @@ Multipart con:
 - `imagenes`: uno o varios archivos de imagen (JPEG, PNG…). Varios = una ráfaga.
 - `umbral` _(opcional)_: entre 0 y 1; si no se manda, el de la configuración.
 - `obligatorias` _(opcional, se repite el campo)_: las prendas que exige el área del empleado,
-  p. ej. `gorra` y `mandil` en Servicio a mesas. **Solo cambia la franja de la imagen anotada**,
+  p. ej. `gorra` y `cubrebocas` en Servicio a mesas. **Solo cambia la franja de la imagen anotada**,
   para que la evidencia diga lo mismo que el registro del panel. La respuesta sigue trayendo las
   tres prendas. Si no se manda el campo, cuentan las tres; con un solo valor vacío, ninguna.
   Una prenda desconocida da **400**.
