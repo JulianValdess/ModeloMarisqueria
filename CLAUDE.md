@@ -22,8 +22,10 @@ voz el resultado.
 | `modelo/` | Dataset y entrenamiento del modelo (lo trabaja otra persona) |
 | `docs/` | Reporte y evidencias |
 
-`modelo/` es de otra persona: no lo modifiques salvo que se pida explícitamente (ver
-«Modelo (`modelo/`)» más abajo).
+Cada quien trabaja solo su carpeta (ver «Reparto por carpeta»): `modelo/` es de Maryjose y lo
+demás de Julián. **Para saber con quién trabajas**, revisa `git config user.name`: `JulianValdess`
+es Julián y `Mxryz` es Maryjose; si no es ninguno, pregunta. Con Maryjose, `modelo/` es tu carpeta
+(ver «Modelo (`modelo/`)»); con Julián, no la modifiques salvo que se pida explícitamente.
 
 ## Entregables y fecha
 
@@ -42,7 +44,8 @@ voz el resultado.
 | Julián | `panel/`, `app-movil/`, `servicio-ia/` |
 | Maryjose | `modelo/` (dataset, entrenamiento, pesos y métricas) |
 
-Nadie toca la carpeta del otro sin avisar.
+Nadie toca la carpeta del otro sin avisar. Si una tarea necesita cambiar la carpeta del otro
+(p. ej. ajustar `servicio-ia/` porque el modelo cambió), se avisa primero y va en su propio PR.
 
 ## Decisiones de arquitectura ya tomadas
 
@@ -451,3 +454,21 @@ Ya están en `.gitignore`.
   Supervisión (pendientes de hoy, por área y 30 días compactos) y Verificar (cámara, ráfaga, envío,
   resultado y voz).
 - Maryjose (usuario de GitHub **Mxryz**) ya está invitada como colaboradora; trabaja `modelo/`.
+
+## Bitácora (qué se ha hecho)
+
+Para que quien clone el repositorio sepa cómo se llegó aquí. Detalle en `git log` y en los Pull
+Requests de GitHub.
+
+- **2026-11-29:** estructura del proyecto, convención de ramas y `.gitignore` (pesos y dataset
+  fuera de git). Panel completo (Estación, Registros, Tableros, Empleados, Áreas y Web API con
+  Swagger) y app móvil (acceso, Mi historial, Supervisión y Verificar) en el PR #1. Servicio de
+  detección con modo simulado y modo real en los PR #2 y #3. Maryjose invitada como colaboradora.
+- **2026-12-02:** se pasaron a este archivo las decisiones tomadas en las conversaciones de
+  claude.ai: entregables y fecha, reparto por carpeta, decisiones de arquitectura, contrato de
+  `POST /detectar` y qué no va a git (PR #4). Servicio a mesas pasó a exigir **gorra y
+  cubrebocas** (antes gorra y mandil), en el código y en la base local de Julián. Se agregó la
+  sección del modelo con lo decidido y lo pendiente de Maryjose (PR #5). Se aclaró cómo saber
+  con quién se trabaja (`git config user.name`) y se agregó esta bitácora.
+- **Siguiente:** Maryjose acepta la invitación, clona y resuelve los pendientes de
+  «Modelo (`modelo/`)». Cada decisión nueva se anota en su sección y aquí, con fecha.
