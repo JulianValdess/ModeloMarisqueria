@@ -22,7 +22,8 @@ voz el resultado.
 | `modelo/` | Dataset y entrenamiento del modelo (lo trabaja otra persona) |
 | `docs/` | Reporte y evidencias |
 
-`modelo/` es de otra persona: no lo modifiques salvo que se pida explícitamente.
+`modelo/` es de otra persona: no lo modifiques salvo que se pida explícitamente (ver
+«Modelo (`modelo/`)» más abajo).
 
 ## Entregables y fecha
 
@@ -107,6 +108,43 @@ exactamente esto (`app/esquemas.py`, `RespuestaDeteccion`):
   422 (falta `imagenes` o umbral fuera de rango), 503 (modelo no cargado).
 - **Si el modelo produce otra cosa** (otras clases, otro formato de salida, otra versión de
   ultralytics), **se ajusta en el servicio y NUNCA en el panel.** El panel solo conoce este JSON.
+
+## Modelo (`modelo/`)
+
+Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado como
+**Pendiente (Maryjose)** todavía no se decide: lo define ella y aquí se anota.
+
+**Ya decidido** (ver «Decisiones de arquitectura» y «Entregables»):
+
+- Clases exactamente `gorra`, `cubrebocas`, `mandil`, en minúsculas. Ese mismo orden en
+  `data.yaml` (`names`) para que todo coincida.
+- YOLOv8n como base, partiendo de los pesos preentrenados (`yolov8n.pt`): eso es el aprendizaje
+  transferido. YOLO12m solo como corrida de comparación.
+- Partición 80/20 **por persona** (todas las fotos de una persona caen del mismo lado), con dos
+  personas apartadas solo para validación. Semilla 42, paciencia 40, se guardan `best.pt` y `last.pt`.
+- El script de entrega es `26b_IASC_PF_<NombreCompleto>.py`.
+- El dataset va en `modelo/dataset/` (ignorado por git) y se publica en Mendeley Data; los pesos,
+  como Release de GitHub. Nada de eso se sube al repositorio.
+
+**Compatibilidad con el servicio** (para que `best.pt` funcione a la primera):
+
+- El servicio usa **ultralytics 8.4.221** (`servicio-ia/requirements.txt`). Entrenar con esa misma
+  versión o avisar si se usa otra.
+- Para probar unos pesos: copiarlos a `servicio-ia/modelos/best.pt`, poner `MODO_SIMULADO=false`
+  en `servicio-ia/.env`, arrancar el servicio y revisar `GET /salud` (`"modelo_cargado": true`,
+  `"error": null`). Si las clases no coinciden, ahí lo dice.
+
+**Pendiente (Maryjose):**
+
+- [ ] Estructura de `modelo/` (script, `data.yaml`, carpeta de resultados) y la del dataset que
+  pide el README («Dataset: cómo se descarga»).
+- [ ] Formato y herramienta de etiquetado, y cuántas fotos por persona y por clase.
+- [ ] Qué dos personas quedan solo para validación.
+- [ ] Qué corridas se comparan para analizar las cuatro técnicas, y con qué métricas (p. ej.
+  mAP50, mAP50-95, precisión y recall por clase). Ojo: en YOLOv8 la **Batch Normalization** ya
+  viene en cada bloque convolucional y el parámetro `dropout` de ultralytics solo aplica a
+  clasificación, no a detección; hay que decidir cómo se aplican y miden esas dos.
+- [ ] Versión con la que se publica el Release (`v1.0`…), que va en `VERSION_MODELO` del servicio.
 
 ## Reglas
 
