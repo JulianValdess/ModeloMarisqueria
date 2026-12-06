@@ -19,6 +19,7 @@ Tiempo aproximado: 1 a 2 horas (la mayor parte son descargas).
 | SQL Server **Express** | 2022 o más nuevo | Base de datos local `.\SQLEXPRESS` |
 | `sqlcmd` (opcional) | el que trae SQL Server | Consultar la base desde la consola |
 | Python | **3.13** (probado con 3.13.17) | Servicio de detección (FastAPI + YOLO) |
+| Driver de NVIDIA (opcional) | con CUDA 13.2 o más nuevo | Solo para **entrenar** el modelo en la GPU (sección 10) |
 | Flutter | **3.41 o más nuevo** (probado con 3.47.8) | App móvil |
 | Android Studio | el más reciente | SDK de Android y emulador |
 | Navegador | Chrome o Edge | Panel; la Estación usa la cámara y la voz del navegador |
@@ -266,4 +267,41 @@ favicon y el fondo del panel **ya vienen generados** en el repositorio. Solo si 
 
 ```powershell
 servicio-ia\.venv\Scripts\python recursos\logo\generar_recursos.py
+```
+
+## 10. Entrenar el modelo (opcional, solo `modelo/`)
+
+Solo hace falta para volver a entrenar; para usar el sistema basta el `best.pt` del *Release*. Se
+necesita una tarjeta NVIDIA (probado con una RTX 3050 de 4 GB). Desde la raíz del repositorio:
+
+```powershell
+cd modelo
+py -3.13 -m venv .venv
+.venv\Scripts\activate
+# PRIMERO torch con CUDA: el de PyPI es solo para procesador y entrenaría en CPU sin avisar.
+pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu132
+pip install ultralytics==8.4.221 opencv-python==5.1.0.95
+python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+La última línea debe decir `True` y el nombre de la tarjeta. Si dice `False`, no entrene: revise el
+driver (`nvidia-smi`) y que torch diga `+cu132` en `pip show torch`.
+
+El dataset se descarga de Mendeley Data a `modelo\dataset\` (no va en git). Para prepararlo
+desde las fotos originales:
+
+1. `python renombrar_fotos.py`: copia las fotos a `dataset\renombradas\` como
+   `pNN_eX_celular_NNN.jpg` y escribe `dataset\manifiesto.csv`.
+2. Se etiquetan en Roboflow y se exportan como YOLOv8, todo en un solo split, con Auto-Orient y
+   sin aumento ni resize. El zip se descomprime en `dataset\roboflow_v1\`.
+3. `python armar_particion.py`: arma `dataset\particion\` (validación: p02 y p04).
+
+Corridas y resultados (todo queda en `modelo\resultados\`, que no va en git):
+
+```powershell
+python 26b_IASC_PF_MaryjoseQuinonesHernandez.py --lista    # corridas y cuáles ya se hicieron
+python 26b_IASC_PF_MaryjoseQuinonesHernandez.py base       # entrena una corrida
+python 26b_IASC_PF_MaryjoseQuinonesHernandez.py --retomar base   # sigue una corrida interrumpida
+python tabla_umbrales.py base                               # errores por umbral de confianza
+python graficas.py                                          # gráficas del reporte
 ```
