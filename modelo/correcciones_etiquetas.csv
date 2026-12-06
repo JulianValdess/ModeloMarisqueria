@@ -1,0 +1,6 @@
+nombre,clase,x_centro,y_centro,ancho,alto,motivo
+p05_e1_iphone14_010,cubrebocas,0.5228,0.3362,0.1323,0.0856,caja olvidada en Roboflow; tomada de p05_e1_iphone14_011 (misma toma) y desplazada segun la gorra
+p05_e1_iphone14_014,cubrebocas,0.2776,0.2385,0.1743,0.1354,caja olvidada en Roboflow; tomada de p05_e1_iphone14_013 (misma toma) y desplazada segun la gorra
+p05_e3_iphone14_013,cubrebocas,0.4134,0.2690,0.1620,0.1166,caja olvidada en Roboflow; tomada de p05_e3_iphone14_014 (misma toma) y desplazada segun el mandil
+p05_e4_iphone14_013,cubrebocas,0.4451,0.2096,0.2090,0.1461,caja olvidada en Roboflow; tomada de p05_e4_iphone14_014 (misma toma) y desplazada segun la gorra
+p06_e1_galaxya57_003,gorra,0.5229,0.3583,0.1387,0.0718,caja olvidada en Roboflow; tomada de p06_e1_galaxya57_002 (misma toma) y desplazada segun el cubrebocas
