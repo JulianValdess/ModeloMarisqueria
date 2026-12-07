@@ -79,8 +79,8 @@ No se vuelven a discutir salvo que el usuario lo pida.
   franja de la imagen anotada, para que la evidencia diga lo mismo que el registro del panel.
 - **Ráfaga:** una prenda queda detectada si se vio (confianza ≥ umbral) en MÁS de la mitad de los
   cuadros; la confianza es el promedio de esos cuadros.
-- **Umbral 0.5 por defecto y conviene alto:** un falso «sí trae cubrebocas» es mucho peor que
-  mandar a reintentar.
+- **Umbral 0.6 por defecto** (antes 0.5; sale de `modelo/tabla_umbrales.py`) **y conviene alto:**
+  un falso «sí trae cubrebocas» es mucho peor que mandar a reintentar.
 - El modelo real valida que sus clases sean exactamente `gorra`, `cubrebocas`, `mandil`; si no,
   `/salud` da el error y `/detectar` responde 503.
 - Pruebas: `pytest` desde `servicio-ia/`. Las del modo real fabrican un `.pt` con pesos al azar.
@@ -93,7 +93,7 @@ exactamente esto (`app/esquemas.py`, `RespuestaDeteccion`):
 ```json
 {
   "version_modelo": "simulado-0.1",
-  "umbral": 0.5,
+  "umbral": 0.6,
   "cuadros_evaluados": 3,
   "detecciones": [
     {"clase": "gorra", "detectado": true, "confianza": 0.91, "caja": [120, 40, 260, 150]},
