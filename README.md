@@ -136,7 +136,9 @@ emulador; la IP de la PC para un teléfono real, con el panel corriendo en `--ur
 
 ### 5. modelo
 
-_(Pendiente: cómo se arma el dataset, cómo se entrena y dónde se dejan los pesos resultantes.)_
+Cómo se arma el dataset y cómo se entrena: `INSTALACION.md`, sección 10. Las decisiones y el modelo
+elegido: `modelo/GUIA_ENTRENAMIENTO.md`. Los resultados y pesos quedan en `modelo/resultados/` (no va a
+git); el `best.pt` elegido se publica como Release.
 
 ## Endpoints del servicio-ia
 

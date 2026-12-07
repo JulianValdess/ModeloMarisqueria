@@ -87,6 +87,7 @@ app-movil/android/app/release/
 *.tflite
 *.safetensors
 modelo/runs/
+modelo/resultados/
 runs/
 wandb/
 

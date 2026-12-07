@@ -115,7 +115,7 @@ exactamente esto (`app/esquemas.py`, `RespuestaDeteccion`):
 ## Modelo (`modelo/`)
 
 Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado como
-**Pendiente (Maryjose)** todavía no se decide: lo define ella y aquí se anota.
+**Pendiente** es lo que falta y quién lo hace.
 
 **Ya decidido** (ver «Decisiones de arquitectura» y «Entregables»):
 
@@ -137,17 +137,34 @@ Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado 
   en `servicio-ia/.env`, arrancar el servicio y revisar `GET /salud` (`"modelo_cargado": true`,
   `"error": null`). Si las clases no coinciden, ahí lo dice.
 
-**Pendiente (Maryjose):**
+**Resuelto por Maryjose (PR #7, 2026-12-05).** Detalle en `modelo/GUIA_ENTRENAMIENTO.md`, sección
+«Decisiones tomadas» (lo de arriba en esa guía es el plan inicial: 6 personas y 5 corridas; lo final
+son 7 personas y 10 corridas):
 
-- [ ] Estructura de `modelo/` (script, `data.yaml`, carpeta de resultados) y la del dataset que
-  pide el README («Dataset: cómo se descarga»).
-- [ ] Formato y herramienta de etiquetado, y cuántas fotos por persona y por clase.
-- [ ] Qué dos personas quedan solo para validación.
-- [ ] Qué corridas se comparan para analizar las cuatro técnicas, y con qué métricas (p. ej.
-  mAP50, mAP50-95, precisión y recall por clase). Ojo: en YOLOv8 la **Batch Normalization** ya
-  viene en cada bloque convolucional y el parámetro `dropout` de ultralytics solo aplica a
-  clasificación, no a detección; hay que decidir cómo se aplican y miden esas dos.
-- [ ] Versión con la que se publica el Release (`v1.0`…), que va en `VERSION_MODELO` del servicio.
+- **Dataset:** 610 fotos de 7 personas, etiquetadas en Roboflow (formato YOLOv8). Solo se etiqueta la
+  prenda **bien puesta**: cubrebocas en la barbilla o gorra en la mano no llevan caja.
+- **Validación: p02 y p04** (158 fotos, 26 %); entrenamiento: las otras cinco (452). Con personas
+  completas no sale 80/20 exacto.
+- **Scripts:** `renombrar_fotos.py` → Roboflow → `armar_particion.py` → el script de entrega
+  `26b_IASC_PF_MaryjoseQuinonesHernandez.py` (corridas) → `tabla_umbrales.py` y `graficas.py`. Los
+  comandos están en `INSTALACION.md`, sección 10. Los resultados quedan en `modelo/resultados/`
+  (ignorado por git).
+- **Métrica principal: mAP50-95 en validación.** Modelo final: `base` (YOLOv8n preentrenado, 0.799).
+- **Dropout:** el parámetro de ultralytics no hace nada en detección (se demostró con una corrida); se
+  aplicó de verdad en la cabeza. **Batch Normalization:** se comparó con y sin sus capas, con tasa de
+  aprendizaje baja, porque sin ellas la configuración normal diverge.
+- **Umbral recomendado para el servicio: 0.6.** Se eligió con las mismas fotos de validación, así que
+  «0 errores» es optimista: hay que decirlo en el reporte y probarlo con la cámara real.
+
+**Pendiente:**
+
+- [ ] Maryjose: publicar el Release `v1.0` con `best.pt` (SHA-256
+  `4cf24ff2b00f20d0e72ca58714b0be80f8b9c9c4e647edc37049b08ae05fb9a4`) y sus métricas.
+- [ ] Maryjose: publicar el dataset en Mendeley Data y poner el enlace en el README.
+- [ ] Julián: con el Release, descargar `best.pt`, poner `MODO_SIMULADO=false` y `VERSION_MODELO=v1.0`
+  en `servicio-ia/.env`, y revisar `/salud` y `/detectar`.
+- [ ] Los dos: probar con la cámara real (completo, sin cubrebocas, cubrebocas en la barbilla, sin
+  gorra) y confirmar el umbral.
 
 ## Reglas
 
@@ -470,5 +487,9 @@ Requests de GitHub.
   cubrebocas** (antes gorra y mandil), en el código y en la base local de Julián. Se agregó la
   sección del modelo con lo decidido y lo pendiente de Maryjose (PR #5). Se aclaró cómo saber
   con quién se trabaja (`git config user.name`) y se agregó esta bitácora.
-- **Siguiente:** Maryjose acepta la invitación, clona y resuelve los pendientes de
-  «Modelo (`modelo/`)». Cada decisión nueva se anota en su sección y aquí, con fecha.
+- **2026-12-05:** Maryjose terminó el dataset, las 10 corridas y el análisis de las técnicas (PR #7).
+- **2026-12-06:** Julián revisó y fusionó el PR #7 a `main`. En dos PR aparte: el umbral del servicio
+  pasa de 0.5 a 0.6 (rama `ia/umbral-06`), y `modelo/resultados/` entra a `.gitignore`, se corrige el
+  comando de `renombrar_fotos.py` en `INSTALACION.md` y se actualiza esta documentación (rama
+  `docs/ajustes-modelo`).
+- **Siguiente:** los pendientes de «Modelo (`modelo/`)», empezando por el Release `v1.0`. Cada decisión nueva se anota en su sección y aquí, con fecha.
