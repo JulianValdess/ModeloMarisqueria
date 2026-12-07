@@ -137,9 +137,7 @@ Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado 
   en `servicio-ia/.env`, arrancar el servicio y revisar `GET /salud` (`"modelo_cargado": true`,
   `"error": null`). Si las clases no coinciden, ahí lo dice.
 
-**Resuelto por Maryjose (PR #7, 2026-12-05).** Detalle en `modelo/GUIA_ENTRENAMIENTO.md`, sección
-«Decisiones tomadas» (lo de arriba en esa guía es el plan inicial: 6 personas y 5 corridas; lo final
-son 7 personas y 10 corridas):
+**Resuelto por Maryjose (PR #7, 2026-12-05).** Detalle en `modelo/GUIA_ENTRENAMIENTO.md`:
 
 - **Dataset:** 610 fotos de 7 personas, etiquetadas en Roboflow (formato YOLOv8). Solo se etiqueta la
   prenda **bien puesta**: cubrebocas en la barbilla o gorra en la mano no llevan caja.
@@ -158,11 +156,12 @@ son 7 personas y 10 corridas):
 
 **Pendiente:**
 
-- [ ] Maryjose: publicar el Release `v1.0` con `best.pt` (SHA-256
+- [x] Maryjose: Release `v1.0` publicado con `best.pt` (SHA-256
   `4cf24ff2b00f20d0e72ca58714b0be80f8b9c9c4e647edc37049b08ae05fb9a4`) y sus métricas.
 - [ ] Maryjose: publicar el dataset en Mendeley Data y poner el enlace en el README.
-- [ ] Julián: con el Release, descargar `best.pt`, poner `MODO_SIMULADO=false` y `VERSION_MODELO=v1.0`
-  en `servicio-ia/.env`, y revisar `/salud` y `/detectar`.
+- [x] Julián: `best.pt` instalado en su PC con `MODO_SIMULADO=false` y `VERSION_MODELO=v1.0`. `/salud`
+  sin error y `/detectar` con la forma del contrato (~0.3 s por ráfaga de 5 cuadros en CPU). Solo se
+  probó con imágenes SIN las prendas: falta ver que las detecte.
 - [ ] Los dos: probar con la cámara real (completo, sin cubrebocas, cubrebocas en la barbilla, sin
   gorra) y confirmar el umbral.
 
@@ -456,8 +455,7 @@ Ya están en `.gitignore`.
 - Los pesos se publican como Release de GitHub y el dataset en Mendeley Data (enlaces en el README).
 - Flujo para compartir (README, «Lista para cuando termine sus cambios»): se clona una vez y luego
   `git pull` de `main`; cada quien integra su rama a `main` por PR después de `git merge main` en su
-  rama. **Pendiente:** cuando Maryjose termine el modelo, seguir esa lista (PR a `main` + Release
-  con `best.pt`) y actualizar el README (enlaces de Release y Mendeley) e `INSTALACION.md`.
+  rama. **Pendiente:** el enlace de Mendeley en el README, cuando se publique el dataset.
 
 ## Estado
 
@@ -491,5 +489,8 @@ Requests de GitHub.
 - **2026-12-06:** Julián revisó y fusionó el PR #7 a `main`. En dos PR aparte: el umbral del servicio
   pasa de 0.5 a 0.6 (rama `ia/umbral-06`), y `modelo/resultados/` entra a `.gitignore`, se corrige el
   comando de `renombrar_fotos.py` en `INSTALACION.md` y se actualiza esta documentación (rama
-  `docs/ajustes-modelo`).
-- **Siguiente:** los pendientes de «Modelo (`modelo/`)», empezando por el Release `v1.0`. Cada decisión nueva se anota en su sección y aquí, con fecha.
+  `docs/ajustes-modelo`). Maryjose publicó el Release `v1.0` y corrigió los números de su guía. Se
+  fusionaron los PR #8, #9 y #10, y el servicio de Julián ya corre con el modelo real.
+- **Siguiente:** probar con la cámara real y confirmar el umbral, probar la app móvil con el modelo
+  real, publicar el dataset en Mendeley Data y hacer el reporte. Cada decisión nueva se anota en su
+  sección y aquí, con fecha.

@@ -257,7 +257,7 @@ Los pesos del modelo, el dataset y las capturas de evidencia **no viven en git**
 
 | Qué | Dónde se publica | Enlace |
 |---|---|---|
-| Pesos entrenados (`*.pt`) | **Release de GitHub** de este repositorio | _(pendiente, cuando exista el primer Release)_ |
+| Pesos entrenados (`*.pt`) | **Release de GitHub** de este repositorio | [v1.0](https://github.com/JulianValdess/ModeloMarisqueria/releases/tag/v1.0) |
 | Dataset (imágenes y etiquetas) | **Mendeley Data** | _(pendiente, cuando se publique)_ |
 | Capturas de evidencia | No se publican: son fotos de empleados y se quedan en el equipo donde corre el panel | — |
 
@@ -266,8 +266,14 @@ Los pesos del modelo, el dataset y las capturas de evidencia **no viven en git**
 Cada versión del modelo entrenado se sube como archivo adjunto de un Release
 (`v1.0`, `v1.1`…), con las métricas del entrenamiento en la descripción.
 
-Para usarlos, descargue el `.pt` del Release, guárdelo como `servicio-ia/modelos/best.pt` y ponga
-`MODO_SIMULADO=false` en `servicio-ia/.env`.
+Para usarlos, descargue el `.pt` del Release en `servicio-ia/modelos/best.pt`, desde la raíz del
+repositorio:
+
+```powershell
+gh release download v1.0 --repo JulianValdess/ModeloMarisqueria --pattern best.pt --dir servicio-ia/modelos
+```
+
+En `servicio-ia/.env` ponga `MODO_SIMULADO=false` y `VERSION_MODELO=v1.0`, y reinicie el servicio.
 
 ### Dataset: cómo se descarga
 
