@@ -28,7 +28,9 @@ class Configuracion(BaseSettings):
     # Conviene un umbral ALTO: decir que alguien cumple cuando no trae cubrebocas es mucho
     # peor que mandarlo a reintentar. Un falso "si trae" deja pasar un riesgo sanitario;
     # un falso "no trae" solo cuesta otra foto. El panel puede mandar otro umbral por peticion.
-    umbral_confianza: float = Field(default=0.5, gt=0, lt=1)
+    # 0.6 sale de modelo/tabla_umbrales.py: en validacion, de 0.55 a 0.70 no hubo errores y con 0.5
+    # hubo un falso "cumple".
+    umbral_confianza: float = Field(default=0.6, gt=0, lt=1)
 
     # Cuantas imagenes se aceptan por peticion (una rafaga).
     max_imagenes: int = Field(default=10, ge=1)

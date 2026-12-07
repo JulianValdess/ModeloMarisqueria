@@ -16,7 +16,7 @@ def test_salud_en_modo_simulado(cliente_simulado):
         "modo_simulado": True,
         "modelo_cargado": True,
         "version_modelo": "simulado-0.1",
-        "umbral": 0.5,
+        "umbral": 0.6,
         "error": None,
     }
 
@@ -28,7 +28,7 @@ def test_detectar_devuelve_la_forma_exacta(cliente_simulado):
 
     assert list(cuerpo) == ["version_modelo", "umbral", "cuadros_evaluados", "detecciones", "imagen_anotada_base64"]
     assert cuerpo["version_modelo"] == "simulado-0.1"
-    assert cuerpo["umbral"] == 0.5
+    assert cuerpo["umbral"] == 0.6
     assert cuerpo["cuadros_evaluados"] == 3
     assert [x["clase"] for x in cuerpo["detecciones"]] == ["gorra", "cubrebocas", "mandil"]
 

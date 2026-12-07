@@ -57,13 +57,15 @@ Si el archivo no existe, no es un modelo válido o sus clases no son exactamente
 | `MODO_SIMULADO` | `true` | Simulado o modelo real |
 | `RUTA_MODELO` | `modelos/best.pt` | Pesos (relativa a `servicio-ia/`) |
 | `VERSION_MODELO` | _(vacía)_ | Versión que se reporta; vacía = nombre y fecha del archivo (`best-2026-12-03`) |
-| `UMBRAL_CONFIANZA` | `0.5` | Confianza mínima para declarar **presente** una prenda |
+| `UMBRAL_CONFIANZA` | `0.6` | Confianza mínima para declarar **presente** una prenda |
 | `MAX_IMAGENES` | `10` | Cuadros máximos por petición |
 | `SEMILLA_SIMULADO` | _(vacía)_ | Solo simulado: fija el azar para repetir resultados |
 
 **Sobre el umbral:** conviene alto. Decir que alguien cumple cuando no trae cubrebocas es mucho
 peor que mandarlo a reintentar: un falso «sí trae» deja pasar un riesgo sanitario; un falso
-«no trae» solo cuesta otra foto.
+«no trae» solo cuesta otra foto. El **0.6** lo recomendó Maryjose con `modelo/tabla_umbrales.py`: en
+validación (158 fotos), de 0.55 a 0.70 no hubo errores y con 0.5 hubo un falso «cumple» (cabello
+rizado detectado como gorra). Falta confirmarlo con la cámara real.
 
 ## Endpoints
 
@@ -88,7 +90,7 @@ Respuesta:
 ```json
 {
   "version_modelo": "simulado-0.1",
-  "umbral": 0.5,
+  "umbral": 0.6,
   "cuadros_evaluados": 3,
   "detecciones": [
     {"clase": "gorra", "detectado": true, "confianza": 0.91, "caja": [120, 40, 260, 150]},
@@ -111,7 +113,7 @@ Respuesta:
 
 ```json
 {"estado": "ok", "modo_simulado": true, "modelo_cargado": true,
- "version_modelo": "simulado-0.1", "umbral": 0.5, "error": null}
+ "version_modelo": "simulado-0.1", "umbral": 0.6, "error": null}
 ```
 
 ## Lógica de ráfaga
