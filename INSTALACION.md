@@ -178,7 +178,8 @@ uvicorn app.main:app --port 8000
 - Por omisión corre en **modo simulado** (`MODO_SIMULADO=true` en `.env`): inventa detecciones
   coherentes, sirve para probar todo sin el modelo.
 - **Con el modelo real:** descargue `best.pt` del *Release* de GitHub del repositorio, guárdelo en
-  `servicio-ia\modelos\best.pt`, ponga `MODO_SIMULADO=false` en `.env` y reinicie. `/salud` debe decir
+  `servicio-ia\modelos\best.pt`, ponga `MODO_SIMULADO=false` y
+  `VERSION_MODELO` con la versión del Release (p. ej. `v1.0`) en `.env` y reinicie. `/salud` debe decir
   `"modelo_cargado": true`.
 
 Si `pip` falla con `torch`, revise que sea Python **3.13** de 64 bits (`py -3.13 -c "import struct; print(struct.calcsize('P')*8)"` → 64).
@@ -290,7 +291,7 @@ driver (`nvidia-smi`) y que torch diga `+cu132` en `pip show torch`.
 El dataset se descarga de Mendeley Data a `modelo\dataset\` (no va en git). Para prepararlo
 desde las fotos originales:
 
-1. `python renombrar_fotos.py`: copia las fotos a `dataset\renombradas\` como
+1. `python renombrar_fotos.py <carpeta de las fotos>` (la que contiene `Persona1`, `Persona2`…): copia las fotos a `dataset\renombradas\` como
    `pNN_eX_celular_NNN.jpg` y escribe `dataset\manifiesto.csv`.
 2. Se etiquetan en Roboflow y se exportan como YOLOv8, todo en un solo split, con Auto-Orient y
    sin aumento ni resize. El zip se descomprime en `dataset\roboflow_v1\`.
