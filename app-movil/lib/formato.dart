@@ -12,8 +12,14 @@ String fechaCorta(DateTime f, {DateTime? ahora}) {
   final hoy = ahora ?? DateTime.now();
   if (mismoDia(f, hoy)) return 'Hoy, ${hora(f)}';
   if (mismoDia(f, hoy.subtract(const Duration(days: 1)))) return 'Ayer, ${hora(f)}';
-  return '${_dias[f.weekday - 1]} ${f.day} ${_meses[f.month - 1]}, ${hora(f)}';
+  return '${diaCorto(f)}, ${hora(f)}';
 }
+
+/// "lunes 24 nov".
+String diaCorto(DateTime f) => '${_dias[f.weekday - 1]} ${f.day} ${_meses[f.month - 1]}';
+
+/// "24 nov" (para los ejes de las graficas).
+String diaYMes(DateTime f) => '${f.day} ${_meses[f.month - 1]}';
 
 /// "gorra", "gorra y cubrebocas", "gorra, cubrebocas y mandil".
 String unirConY(List<String> partes) {

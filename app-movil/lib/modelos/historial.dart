@@ -25,6 +25,8 @@ class Verificacion {
     required this.cumple,
     required this.faltaron,
     required this.prendas,
+    required this.umbral,
+    required this.versionModelo,
     required this.dispositivo,
     required this.imagenUrl,
   });
@@ -34,6 +36,10 @@ class Verificacion {
   final bool cumple;
   final List<String> faltaron;
   final List<Prenda> prendas;
+
+  /// Confianza minima que se uso (0 a 1).
+  final double umbral;
+  final String versionModelo;
   final String dispositivo;
 
   /// Relativa al panel, p. ej. /api/verificaciones/5/imagen.
@@ -45,6 +51,8 @@ class Verificacion {
         cumple: j['cumple'] as bool,
         faltaron: (j['faltaron'] as List<dynamic>).cast<String>(),
         prendas: (j['prendas'] as List<dynamic>).map((p) => Prenda.fromJson(p as Map<String, dynamic>)).toList(),
+        umbral: (j['umbral'] as num).toDouble(),
+        versionModelo: j['versionModelo'] as String,
         dispositivo: j['dispositivo'] as String,
         imagenUrl: j['imagenUrl'] as String,
       );
@@ -67,6 +75,42 @@ class PaginaVerificaciones {
         total: j['total'] as int,
         elementos:
             (j['elementos'] as List<dynamic>).map((v) => Verificacion.fromJson(v as Map<String, dynamic>)).toList(),
+      );
+}
+
+/// Un registro de la lista de todos los empleados: de quien es y su verificacion.
+class Registro {
+  Registro({required this.numeroEmpleado, required this.nombre, required this.area, required this.verificacion});
+
+  final String numeroEmpleado;
+  final String nombre;
+  final String area;
+  final Verificacion verificacion;
+
+  factory Registro.fromJson(Map<String, dynamic> j) => Registro(
+        numeroEmpleado: j['numeroEmpleado'] as String,
+        nombre: j['nombre'] as String,
+        area: j['area'] as String,
+        verificacion: Verificacion.fromJson(j['verificacion'] as Map<String, dynamic>),
+      );
+}
+
+/// Una pagina de registros (GET /api/verificaciones).
+class PaginaRegistros {
+  PaginaRegistros({required this.pagina, required this.totalPaginas, required this.total, required this.elementos});
+
+  final int pagina;
+  final int totalPaginas;
+  final int total;
+  final List<Registro> elementos;
+
+  bool get hayMas => pagina < totalPaginas;
+
+  factory PaginaRegistros.fromJson(Map<String, dynamic> j) => PaginaRegistros(
+        pagina: j['pagina'] as int,
+        totalPaginas: j['totalPaginas'] as int,
+        total: j['total'] as int,
+        elementos: (j['elementos'] as List<dynamic>).map((r) => Registro.fromJson(r as Map<String, dynamic>)).toList(),
       );
 }
 

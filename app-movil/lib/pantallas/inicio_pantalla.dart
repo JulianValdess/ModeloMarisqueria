@@ -1,11 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../sesion.dart';
+import 'estadisticas_pantalla.dart';
 import 'historial_pantalla.dart';
+import 'registros_pantalla.dart';
 import 'supervision_pantalla.dart';
 import 'verificar_pantalla.dart';
 
-/// Pantalla principal con la navegacion inferior: Mi historial, Supervision y Verificar.
+enum _Seccion {
+  supervision('Supervisión', Icons.groups_outlined, Icons.groups),
+  registros('Registros', Icons.photo_library_outlined, Icons.photo_library),
+  estadisticas('Estadísticas', Icons.bar_chart_outlined, Icons.bar_chart),
+  verificar('Verificar', Icons.photo_camera_outlined, Icons.photo_camera),
+  historial('Mi historial', Icons.history_outlined, Icons.history);
+
+  const _Seccion(this.titulo, this.icono, this.iconoElegida);
+
+  final String titulo;
+  final IconData icono;
+  final IconData iconoElegida;
+}
+
+/// Pantalla principal. El supervisor tiene las cinco secciones con su navegacion inferior; los demas
+/// solo ven Mi historial.
 class InicioPantalla extends StatefulWidget {
   const InicioPantalla({super.key, required this.sesion});
 
@@ -16,9 +33,7 @@ class InicioPantalla extends StatefulWidget {
 }
 
 class _InicioPantallaState extends State<InicioPantalla> {
-  int _seccion = 0;
-
-  static const _titulos = ['Mi historial', 'Supervisión', 'Verificar'];
+  _Seccion _seccion = _Seccion.supervision;
 
   @override
   void initState() {
@@ -44,9 +59,12 @@ class _InicioPantallaState extends State<InicioPantalla> {
   @override
   Widget build(BuildContext context) {
     final empleado = widget.sesion.empleado!;
+    final secciones = empleado.esSupervisor ? _Seccion.values : const [_Seccion.historial];
+    // Si le quitaron el permiso mientras usaba la app, su seccion pudo desaparecer.
+    final actual = secciones.contains(_seccion) ? _seccion : secciones.first;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_titulos[_seccion]),
+        title: Text(actual.titulo),
         actions: [
           PopupMenuButton<String>(
             tooltip: 'Mi cuenta',
@@ -60,7 +78,7 @@ class _InicioPantallaState extends State<InicioPantalla> {
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(empleado.nombre),
-                  subtitle: Text('${empleado.numeroEmpleado} · ${empleado.areaNombre}'),
+                  subtitle: Text('${empleado.numeroEmpleado} · ${empleado.areaNombre}${empleado.esSupervisor ? ' · Supervisor' : ''}'),
                 ),
               ),
               const PopupMenuDivider(),
@@ -73,25 +91,35 @@ class _InicioPantallaState extends State<InicioPantalla> {
           const SizedBox(width: 8),
         ],
       ),
-      // IndexedStack conserva cada seccion al cambiar de pestaña (no se recarga).
+      // IndexedStack conserva cada seccion al cambiar de pestaña (filtros y posicion); los datos se
+      // recargan al entrar. TickerMode detiene las animaciones de las que no se ven.
       body: IndexedStack(
-        index: _seccion,
+        index: secciones.indexOf(actual),
         children: [
-          HistorialPantalla(sesion: widget.sesion),
-          SupervisionPantalla(api: widget.sesion.api),
-          // La camara solo se enciende mientras esta pestaña esta a la vista.
-          VerificarPantalla(sesion: widget.sesion, activa: _seccion == 2),
+          for (final s in secciones)
+            TickerMode(key: ValueKey(s), enabled: s == actual, child: _pantalla(s, activa: s == actual)),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _seccion,
-        onDestinationSelected: (i) => setState(() => _seccion = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'Mi historial'),
-          NavigationDestination(icon: Icon(Icons.groups_outlined), selectedIcon: Icon(Icons.groups), label: 'Supervisión'),
-          NavigationDestination(icon: Icon(Icons.photo_camera_outlined), selectedIcon: Icon(Icons.photo_camera), label: 'Verificar'),
-        ],
-      ),
+      // Con una sola seccion no hay a donde navegar.
+      bottomNavigationBar: secciones.length == 1
+          ? null
+          : NavigationBar(
+              selectedIndex: secciones.indexOf(actual),
+              onDestinationSelected: (i) => setState(() => _seccion = secciones[i]),
+              destinations: [
+                for (final s in secciones)
+                  NavigationDestination(icon: Icon(s.icono), selectedIcon: Icon(s.iconoElegida), label: s.titulo),
+              ],
+            ),
     );
   }
+
+  Widget _pantalla(_Seccion seccion, {required bool activa}) => switch (seccion) {
+        _Seccion.supervision => SupervisionPantalla(api: widget.sesion.api, activa: activa),
+        _Seccion.registros => RegistrosPantalla(api: widget.sesion.api, activa: activa),
+        _Seccion.estadisticas => EstadisticasPantalla(api: widget.sesion.api, activa: activa),
+        // La camara solo se enciende mientras esta pestaña esta a la vista.
+        _Seccion.verificar => VerificarPantalla(sesion: widget.sesion, activa: activa),
+        _Seccion.historial => HistorialPantalla(sesion: widget.sesion, activa: activa),
+      };
 }

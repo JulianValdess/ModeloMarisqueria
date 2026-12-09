@@ -32,3 +32,5 @@ flutter:
     - assets/config.json
     # Logo del splash (lo genera recursos/logo/generar_recursos.py).
     - assets/splash/
+    # Grabaciones del resultado (las genera recursos/voz/generar_voces.ps1).
+    - assets/voz/

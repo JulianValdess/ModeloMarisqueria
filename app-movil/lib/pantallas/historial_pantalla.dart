@@ -12,15 +12,18 @@ import 'detalle_verificacion_pantalla.dart';
 /// Mi historial: seguimiento personal (no vigilancia). Lo primero es la racha y como va hoy;
 /// los dias que no cumplio se cuentan como "todavia puede", no como falta.
 class HistorialPantalla extends StatefulWidget {
-  const HistorialPantalla({super.key, required this.sesion});
+  const HistorialPantalla({super.key, required this.sesion, required this.activa});
 
   final Sesion sesion;
+
+  /// Si es la seccion que se esta viendo (al entrar a ella se recarga).
+  final bool activa;
 
   @override
   State<HistorialPantalla> createState() => _HistorialPantallaState();
 }
 
-class _HistorialPantallaState extends State<HistorialPantalla> {
+class _HistorialPantallaState extends State<HistorialPantalla> with RecargaAlEntrar {
   ResumenEmpleado? _resumen;
   final List<Verificacion> _verificaciones = [];
   int _pagina = 0;
@@ -33,10 +36,10 @@ class _HistorialPantallaState extends State<HistorialPantalla> {
   String get _numero => widget.sesion.empleado!.numeroEmpleado;
 
   @override
-  void initState() {
-    super.initState();
-    _cargar();
-  }
+  bool esActiva(HistorialPantalla pantalla) => pantalla.activa;
+
+  @override
+  Future<void> recargar() => _cargar();
 
   /// Carga el resumen y la primera pagina. Tambien es el "jalar para actualizar".
   Future<void> _cargar() async {
@@ -91,7 +94,7 @@ class _HistorialPantallaState extends State<HistorialPantalla> {
               key: const Key('lista-historial'),
               padding: const EdgeInsets.all(16),
               children: [
-                if (_error != null) _AvisoSinActualizar(error: _error!),
+                if (_error != null) AvisoSinActualizar(error: _error!),
                 _TarjetaRacha(resumen: _resumen!),
                 const SizedBox(height: 12),
                 _TarjetaHoy(resumen: _resumen!),
@@ -241,20 +244,4 @@ class _RenglonVerificacion extends StatelessWidget {
       ),
     );
   }
-}
-
-class _AvisoSinActualizar extends StatelessWidget {
-  const _AvisoSinActualizar({required this.error});
-
-  final Object error;
-
-  @override
-  Widget build(BuildContext context) => Card(
-        color: Theme.of(context).colorScheme.errorContainer,
-        child: ListTile(
-          leading: const Icon(Icons.wifi_off),
-          title: const Text('No se pudo actualizar'),
-          subtitle: Text(error is ErrorApi ? (error as ErrorApi).mensaje : '$error'),
-        ),
-      );
 }

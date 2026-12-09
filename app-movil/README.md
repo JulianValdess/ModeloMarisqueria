@@ -15,6 +15,18 @@ Habla **únicamente** con la API del panel (`/api/...`); nunca con el servicio d
 - **Si la API no responde**, muestra un mensaje claro con la dirección del servidor y un botón para
   intentar de nuevo.
 
+### Quién ve qué
+
+| | Empleado | Supervisor |
+|---|---|---|
+| Mi historial | Sí | Sí |
+| Supervisión, Registros, Estadísticas y Verificar | No | Sí |
+
+El supervisor se marca en el panel: **Empleados → Editar → Es supervisor**. No es seguridad: no hay
+contraseña, así que quien sepa el número del supervisor entra como tal.
+
+Cada sección se actualiza sola al entrar a ella y al volver a la app, y también jalando la lista.
+
 ### Mi historial (seguimiento personal, no vigilancia)
 
 - **Racha** de días seguidos cumpliendo, en grande, con un mensaje de ánimo, y el cumplimiento del mes.
@@ -22,15 +34,27 @@ Habla **únicamente** con la API del panel (`/api/...`); nunca con el servicio d
   color de aviso, no de error) o «Hoy todavía no se verifica».
 - **Sus verificaciones** recientes (fecha, resultado y qué faltó), con «Ver más». Al tocar una se abre
   la **imagen anotada** en grande (se puede acercar) y la confianza de cada prenda.
-- Se actualiza jalando la lista hacia abajo. Usa `.../resumen` y `.../verificaciones`.
+- Usa `.../resumen` y `.../verificaciones`.
 
 ### Supervisión
 
 - Cuántos **ya pasaron** hoy y cuántos están **pendientes**, con filtro por área.
 - **Quiénes todavía no pasan**: primero los que se verificaron y no cumplieron (con qué les faltó y a
   qué hora), después los que no se han verificado.
-- **Hoy por área** y **últimos 30 días** en versión compacta: cumplimiento total, qué prenda falta más,
-  por área, hora más baja y quiénes tienen menor cumplimiento. Usa `turno-actual` y `tableros/resumen`.
+- **Hoy por área**. Usa `turno-actual` y `tableros/resumen`.
+
+### Registros
+
+- Las verificaciones de **todos** los empleados, con su foto, lo más reciente primero.
+- Búsqueda por nombre o número y filtros de fecha, resultado y área (los mismos del panel).
+- Al tocar una se abre la **imagen anotada** en grande y la confianza de cada prenda. Usa
+  `GET /api/verificaciones`.
+
+### Estadísticas
+
+- Los **Tableros** del panel: tarjetas de hoy, cumplimiento por día, qué prenda falta más, por área, por
+  hora y por empleado. Periodo de hoy, 7, 30 o 90 días, y filtro por área.
+- Al tocar una gráfica se lee cada valor; también están en tabla. Usa `tableros/resumen`.
 
 ### Verificar (revisión en piso)
 
@@ -41,14 +65,15 @@ Para revisiones aleatorias a media jornada, fuera de la estación fija.
 3. Cuenta regresiva de 3 y **ráfaga de 5 fotos** en unos 2 segundos.
 4. Se mandan a `POST /api/verificaciones` (el panel llama al servicio de detección, cruza con lo que
    exige el área y guarda). El dispositivo queda como «App móvil · revisó <número de quien usa la app>».
-5. **Resultado** verde o rojo con lo que falta y la imagen anotada, y **en voz** (`flutter_tts`, es-MX o
-   el español que tenga el teléfono).
+5. **Resultado** verde o rojo con lo que falta y la imagen anotada, y **en voz**.
 
 - La cámara solo está encendida mientras se usa: se apaga al cambiar de pestaña o al salir de la app.
 - Si se corta la conexión **a medio envío**, la verificación pudo haberse guardado: la app lo dice así
   y pide revisar Supervisión antes de repetirla.
-- **Voz:** el teléfono necesita una **voz en español instalada** (Ajustes > Accesibilidad > Texto a
-  voz). Si no la tiene, la app lo avisa. Antes de una demostración sin internet, instálela con anticipación.
+- **Voz** (`lib/voz.dart`): **no hay que instalar nada**. Si el teléfono tiene una voz en español, la app
+  la usa y dice el nombre («Ana, falta gorra»). Si no, suena una grabación incluida en la app
+  (`assets/voz/`), sin el nombre («Falta gorra») y sin internet. Las grabaciones se generan con
+  `recursos/voz/generar_voces.ps1`.
 - **Hora:** la API manda horas locales sin zona; el teléfono debe estar en la **misma zona horaria**
   que el panel (en un emulador nuevo suele venir en UTC: cámbiela).
 

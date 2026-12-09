@@ -10,10 +10,14 @@ import 'apoyo.dart';
 Finder _lista(String clave) =>
     find.descendant(of: find.byKey(Key(clave)), matching: find.byType(Scrollable)).first;
 
-Future<Sesion> entrarComo1001(WidgetTester tester) async {
+Future<Sesion> entrarComo1001(WidgetTester tester) => entrarComo(tester, '1001');
+
+Future<Sesion> entrarComoSupervisor(WidgetTester tester) => entrarComo(tester, '3003');
+
+Future<Sesion> entrarComo(WidgetTester tester, String numero) async {
   final sesion = Sesion(apiFalsa());
   await tester.pumpWidget(HigieneApp(sesion: sesion));
-  await tester.enterText(find.byType(TextField), '1001');
+  await tester.enterText(find.byType(TextField), numero);
   await tester.tap(find.text('Entrar'));
   await tester.pumpAndSettle();
   return sesion;
@@ -22,17 +26,24 @@ Future<Sesion> entrarComo1001(WidgetTester tester) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('acceso -> inicio con tres secciones -> cerrar sesion', (tester) async {
+  testWidgets('un empleado que no es supervisor solo ve su historial', (tester) async {
     await entrarComo1001(tester);
+    expect(find.text('Mi historial'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('Registros'), findsNothing);
+  });
+
+  testWidgets('supervisor: inicio con cinco secciones -> cerrar sesion', (tester) async {
+    await entrarComoSupervisor(tester);
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    for (final seccion in ['Mi historial', 'Supervisión', 'Verificar']) {
+    for (final seccion in ['Supervisión', 'Registros', 'Estadísticas', 'Verificar', 'Mi historial']) {
       expect(find.descendant(of: find.byType(NavigationBar), matching: find.text(seccion)), findsOneWidget);
     }
 
     await tester.tap(find.byTooltip('Mi cuenta'));
     await tester.pumpAndSettle();
-    expect(find.text('Ana Lopez Ruiz'), findsOneWidget);
+    expect(find.text('Diego Flores Cruz'), findsOneWidget);
     await tester.tap(find.text('Cerrar sesión').last);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Cerrar sesión'));
@@ -63,10 +74,8 @@ void main() {
     expect(find.text('Su área la exige'), findsNWidgets(3));
   });
 
-  testWidgets('Supervision: pendientes primero, por area y resumen de 30 dias', (tester) async {
-    await entrarComo1001(tester);
-    await tester.tap(find.text('Supervisión'));
-    await tester.pumpAndSettle();
+  testWidgets('Supervision: pendientes primero y filtro por area', (tester) async {
+    await entrarComoSupervisor(tester);
 
     expect(find.text('1 de 4'), findsOneWidget); // ya pasaron
     expect(find.text('Sofia Castro Nunez'), findsOneWidget);
@@ -78,14 +87,64 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sofia Castro Nunez'), findsNothing);
     expect(find.text('Lucia Herrera Vega'), findsOneWidget);
+  });
 
-    await tester.scrollUntilVisible(find.textContaining('Hora más baja'), 300, scrollable: _lista('lista-supervision'));
-    expect(find.textContaining('Cumplimiento: 48 %'), findsOneWidget); // (112-58)/112
-    expect(find.textContaining('Hora más baja: 20:00'), findsOneWidget);
+  testWidgets('Registros: de todos, filtro, ver mas y detalle con la persona', (tester) async {
+    await entrarComoSupervisor(tester);
+    await tester.tap(find.text('Registros'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 registros'), findsOneWidget);
+    expect(find.text('Ana Lopez Ruiz'), findsOneWidget);
+
+    final lista = _lista('lista-registros');
+    await tester.scrollUntilVisible(find.text('Ver más'), 100, scrollable: lista);
+    await tester.tap(find.text('Ver más'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Carlos Medina Soto'), 100, scrollable: lista);
+    expect(find.text('Ver más'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'No cumplió'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 registro'), findsOneWidget);
+    expect(find.text('Carlos Medina Soto'), findsNothing);
+
+    await tester.tap(find.text('Ana Lopez Ruiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('1001 · Cocina'), findsOneWidget);
+    expect(find.text('Puede acercar la foto con dos dedos.'), findsOneWidget);
+  });
+
+  testWidgets('Registros se recarga al volver a entrar', (tester) async {
+    await entrarComoSupervisor(tester);
+    await tester.tap(find.text('Registros'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supervisión'));
+    await tester.pumpAndSettle();
+    ultimaSolicitud = null;
+    await tester.tap(find.text('Registros'));
+    await tester.pumpAndSettle();
+    expect(ultimaSolicitud?.url.path, '/api/verificaciones');
+  });
+
+  testWidgets('Estadisticas: tarjetas, graficas y filtro', (tester) async {
+    await entrarComoSupervisor(tester);
+    await tester.tap(find.text('Estadísticas'));
+    await tester.pumpAndSettle();
+    expect(find.text('6 de 8'), findsOneWidget); // no han pasado
+
+    final lista = _lista('lista-estadisticas');
+    await tester.scrollUntilVisible(find.text('48 %'), 200, scrollable: lista); // (112-58)/112
+    await tester.scrollUntilVisible(find.textContaining('domingo 29 nov: 60 %'), 200, scrollable: lista);
+    await tester.scrollUntilVisible(find.textContaining('Hora más baja: 20:00'), 200, scrollable: lista);
+    await tester.scrollUntilVisible(find.textContaining('2 días con incidencia'), 200, scrollable: lista);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Cocina'));
+    await tester.pumpAndSettle();
+    expect(ultimaSolicitud!.url.queryParameters['areaId'], '1');
   });
 
   testWidgets('Verificar: numero que no existe y numero dado de baja', (tester) async {
-    await entrarComo1001(tester);
+    await entrarComoSupervisor(tester);
     await tester.tap(find.text('Verificar'));
     await tester.pumpAndSettle();
 

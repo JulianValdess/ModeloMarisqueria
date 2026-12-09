@@ -4,12 +4,12 @@ import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
 import '../api/cliente_api.dart';
 import '../modelos/empleado.dart';
 import '../modelos/historial.dart';
 import '../sesion.dart';
+import '../voz.dart';
 import 'comunes.dart';
 
 /// Verificar en piso: revisiones a media jornada, fuera de la estacion fija (alguien pasa el
@@ -34,7 +34,7 @@ class _VerificarPantallaState extends State<VerificarPantalla> with WidgetsBindi
   static const _duracionRafaga = Duration(seconds: 2);
 
   final _numero = TextEditingController();
-  final _voz = FlutterTts();
+  final _voz = Voz();
 
   _Paso _paso = _Paso.numero;
   Empleado? _empleado;
@@ -56,18 +56,6 @@ class _VerificarPantallaState extends State<VerificarPantalla> with WidgetsBindi
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Si el telefono no tiene voz en espanol instalada (pasa en emuladores o sin internet), se
-    // avisa como arreglarlo en vez de quedarse callado sin explicacion.
-    _voz.setErrorHandler((_) => _avisarSinVoz());
-  }
-
-  void _avisarSinVoz() {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      duration: Duration(seconds: 6),
-      content: Text('No se pudo leer el resultado en voz alta. Instale la voz en español en '
-          'Ajustes > Accesibilidad > Texto a voz.'),
-    ));
   }
 
   @override
@@ -75,7 +63,7 @@ class _VerificarPantallaState extends State<VerificarPantalla> with WidgetsBindi
     WidgetsBinding.instance.removeObserver(this);
     _numero.dispose();
     _camara?.dispose();
-    _voz.stop();
+    _voz.callar();
     super.dispose();
   }
 
@@ -232,7 +220,7 @@ class _VerificarPantallaState extends State<VerificarPantalla> with WidgetsBindi
         _resultado = resultado;
         _paso = _Paso.resultado;
       });
-      await _hablar(resultado.mensajeVoz);
+      await _voz.decirResultado(resultado);
     } on ErrorApi catch (e) {
       if (!mounted) return;
       // Si el panel RESPONDIO con error (p. ej. 503), no guardo nada. Pero si se corto la conexion
@@ -247,31 +235,12 @@ class _VerificarPantallaState extends State<VerificarPantalla> with WidgetsBindi
         _paso = _Paso.resultado;
         _resultado = null;
       });
-      await _hablar('No se pudo verificar.');
-    }
-  }
-
-  Future<void> _hablar(String texto) async {
-    try {
-      final idiomas = ((await _voz.getLanguages) as List<dynamic>? ?? []).cast<String>();
-      final idioma = idiomas.contains('es-MX')
-          ? 'es-MX'
-          : idiomas.firstWhere((i) => i.toLowerCase().startsWith('es'), orElse: () => '');
-      if (idioma.isEmpty) {
-        _avisarSinVoz(); // el telefono no tiene ninguna voz en espanol
-        return;
-      }
-      await _voz.setLanguage(idioma);
-      await _voz.setSpeechRate(0.5);
-      await _voz.speak(texto);
-    } catch (_) {
-      // Sin voz el resultado sigue en pantalla: no es motivo para fallar.
-      _avisarSinVoz();
+      await _voz.decirError();
     }
   }
 
   void _otraPersona() {
-    _voz.stop();
+    _voz.callar();
     _soltarCamara();
     setState(() {
       _numero.clear();
@@ -283,7 +252,7 @@ class _VerificarPantallaState extends State<VerificarPantalla> with WidgetsBindi
   }
 
   Future<void> _repetir() async {
-    _voz.stop();
+    _voz.callar();
     setState(() {
       _resultado = null;
       _error = null;
@@ -481,7 +450,7 @@ class _VerificarPantallaState extends State<VerificarPantalla> with WidgetsBindi
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
-              onPressed: () => _hablar(r.mensajeVoz),
+              onPressed: () => _voz.decirResultado(r),
               icon: const Icon(Icons.volume_up),
               label: const Text('Escuchar otra vez'),
             ),

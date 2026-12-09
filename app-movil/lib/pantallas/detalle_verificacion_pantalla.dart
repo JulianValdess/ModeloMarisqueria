@@ -7,10 +7,13 @@ import 'comunes.dart';
 
 /// Una verificacion: la imagen anotada en grande (se puede acercar) y como salio cada prenda.
 class DetalleVerificacionPantalla extends StatelessWidget {
-  const DetalleVerificacionPantalla({super.key, required this.verificacion, required this.api});
+  const DetalleVerificacionPantalla({super.key, required this.verificacion, required this.api, this.registro});
 
   final Verificacion verificacion;
   final ClienteApi api;
+
+  /// De quien es, cuando se abre desde Registros. En Mi historial no hace falta.
+  final Registro? registro;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +24,12 @@ class DetalleVerificacionPantalla extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (registro case final r?)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(r.nombre, style: tema.textTheme.titleLarge),
+              subtitle: Text('${r.numeroEmpleado} · ${r.area}'),
+            ),
           Card(
             color: v.cumple ? tema.colorScheme.secondaryContainer : tema.colorScheme.tertiaryContainer,
             child: ListTile(
@@ -44,7 +53,11 @@ class DetalleVerificacionPantalla extends StatelessWidget {
               trailing: Text(p.confianza == null ? '' : '${(p.confianza! * 100).round()} %'),
             ),
           const SizedBox(height: 8),
-          Text('Verificado en: ${v.dispositivo}', style: tema.textTheme.bodySmall),
+          Text(
+            'Verificado en: ${v.dispositivo}\n'
+            'Modelo ${v.versionModelo} · umbral ${(v.umbral * 100).round()} % · folio ${v.id}',
+            style: tema.textTheme.bodySmall,
+          ),
         ],
       ),
     );
