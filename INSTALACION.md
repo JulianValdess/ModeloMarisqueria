@@ -302,7 +302,7 @@ python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_
 La última línea debe decir `True` y el nombre de la tarjeta. Si dice `False`, no entrene: revise el
 driver (`nvidia-smi`) y que torch diga `+cu132` en `pip show torch`.
 
-El dataset se descarga de Mendeley Data a `modelo\dataset\` (no va en git). Para prepararlo
+El dataset se descarga de [Mendeley Data](https://doi.org/10.17632/jxyfx9rxwm.1) a `modelo\dataset\` (no va en git). Para prepararlo
 desde las fotos originales:
 
 1. `python renombrar_fotos.py <carpeta de las fotos>` (la que contiene `Persona1`, `Persona2`…): copia las fotos a `dataset\renombradas\` como
