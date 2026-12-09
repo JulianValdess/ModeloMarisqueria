@@ -1,8 +1,8 @@
 // =========================================================
 // Estacion de verificacion de equipo.
 //
-// Flujo: numero -> buscar empleado -> camara con guia -> cuenta
-// regresiva (3 s) -> rafaga (5 cuadros en 2 s) -> el PANEL manda
+// Flujo: numero -> buscar empleado -> camara con guia -> esperar a
+// que la persona este dentro de la silueta -> cuenta regresiva (3 s) -> rafaga (5 cuadros en 2 s) -> el PANEL manda
 // los cuadros al servicio de Python, evalua y guarda -> resultado
 // en pantalla completa + voz -> a los 5 s, listo para el siguiente.
 //
@@ -18,6 +18,24 @@
   const SEGUNDOS_ERROR = 15;
   const ANCHO_MAXIMO = 960; // ancho maximo del cuadro que se envia (el alto es 4/3)
 
+  // Encuadre: se manda un cuadro chico y el servicio dice si la persona esta bien colocada.
+  const ANCHO_ENCUADRE = 360;
+  const PAUSA_ENCUADRE_MS = 250;
+  const LISTOS_SEGUIDOS = 3;          // para no disparar si solo va pasando
+  const FALLAS_ENCUADRE = 3;          // si el servicio no contesta, se sigue sin revisar la posicion
+  const SEGUNDOS_ENCUADRE = 60;       // sin lograrlo: se apaga la camara y se avisa
+  const PAUSA_VOZ_ENCUADRE_MS = 5000; // para no repetir la indicacion sin parar
+  const INDICACION_INICIAL = "Colóquese dentro de la silueta, de la cadera para arriba";
+  const INDICACIONES = {
+    listo: "Muy bien, quédese quieto",
+    sin_persona: "Colóquese frente a la cámara",
+    una_persona: "Solo una persona frente a la cámara",
+    alejese: "Aléjese: debe verse de la cabeza a la cadera",
+    acerquese: "Acérquese un poco",
+    centrese: "Muévase al centro de la silueta",
+    de_frente: "Póngase de frente a la cámara",
+  };
+
   const raiz = document.getElementById("estacion");
   if (!raiz) return;
 
@@ -31,6 +49,8 @@
     nombre: $("empleado-nombre"),
     area: $("empleado-area"),
     video: $("video"),
+    camara: $("camara"),
+    indicacion: $("indicacion"),
     cuenta: $("cuenta"),
     destello: $("destello"),
     estado: $("estado-camara"),
@@ -200,6 +220,8 @@
     el.estado.textContent = "Encendiendo la cámara…";
     el.cancelar.hidden = false;
     el.cuenta.hidden = true;
+    el.indicacion.textContent = INDICACION_INICIAL;
+    el.camara.classList.remove("camara--lista");
     mostrar("camara");
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -230,15 +252,21 @@
     await videoListo();
     if (!vigente()) return;
 
-    // Cuenta regresiva.
-    el.estado.textContent = "Quédese quieto dentro de la silueta.";
-    el.cuenta.hidden = false;
-    for (let n = CUENTA_REGRESIVA; n > 0; n--) {
-      if (!vigente()) return;
-      el.cuenta.textContent = n;
-      await esperar(1000);
-    }
-    el.cuenta.hidden = true;
+    // Espera a que este bien colocada y cuenta. Si se mueve durante la cuenta, vuelve a empezar.
+    const limite = performance.now() + SEGUNDOS_ENCUADRE * 1000;
+    let revisar = raiz.dataset.exigirEncuadre === "si";
+    do {
+      if (revisar) {
+        const resultado = await esperarEncuadre(vigente, limite);
+        if (!vigente()) return;
+        if (resultado === "tiempo") {
+          mostrarError("No logramos ubicarle dentro de la silueta. No se guardó ningún registro.");
+          return;
+        }
+        if (resultado === "sin-servicio") revisar = false;
+      }
+    } while (!(await contar(vigente, revisar)) && vigente());
+    if (!vigente()) return;
 
     // Rafaga: 5 cuadros repartidos en 2 segundos.
     el.estado.textContent = "Tomando fotos… no se mueva.";
@@ -248,12 +276,91 @@
       if (!vigente()) return;
       const momento = inicio + (i * DURACION_RAFAGA_MS) / (CUADROS - 1);
       await esperar(Math.max(0, momento - performance.now()));
-      cuadros.push(await tomarCuadro());
+      cuadros.push(await tomarCuadro(ANCHO_MAXIMO));
       destello();
     }
     apagarCamara();
 
     await verificar(cuadros, vigente);
+  }
+
+  // Pregunta al panel si la persona esta bien colocada. Devuelve la indicacion, o null si no se pudo.
+  async function pedirEncuadre() {
+    try {
+      const datos = new FormData();
+      datos.append("__RequestVerificationToken", token());
+      datos.append("cuadro", await tomarCuadro(ANCHO_ENCUADRE), "cuadro.jpg");
+      const respuesta = await fetch(raiz.dataset.urlEncuadre, { method: "POST", body: datos });
+      return respuesta.ok ? (await respuesta.json()).indicacion : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function mostrarIndicacion(indicacion) {
+    const texto = INDICACIONES[indicacion] || INDICACION_INICIAL;
+    if (el.indicacion.textContent !== texto) el.indicacion.textContent = texto;
+    if (el.estado.textContent !== texto) el.estado.textContent = texto;
+    el.camara.classList.toggle("camara--lista", indicacion === "listo");
+  }
+
+  // Espera varios "listo" seguidos. Devuelve "listo", "tiempo", "sin-servicio" o "cancelado".
+  async function esperarEncuadre(vigente, limite) {
+    let listos = 0;
+    let fallas = 0;
+    let anterior = null;
+    let ultimaVoz = performance.now() - PAUSA_VOZ_ENCUADRE_MS / 2; // un momento para acomodarse solo
+    while (vigente()) {
+      if (performance.now() > limite) return "tiempo";
+      const indicacion = await pedirEncuadre();
+      if (!vigente()) break;
+
+      if (indicacion === null) {
+        listos = 0;
+        if (++fallas >= FALLAS_ENCUADRE) {
+          mostrarIndicacion(null); // como antes de tener esta revision: solo la silueta
+          return "sin-servicio";
+        }
+      } else {
+        fallas = 0;
+        mostrarIndicacion(indicacion);
+        listos = indicacion === "listo" ? listos + 1 : 0;
+        if (listos >= LISTOS_SEGUIDOS) return "listo";
+        // Se dice en voz alta solo si se repite y sin encimarse con la anterior.
+        if (indicacion !== "listo" && indicacion === anterior
+            && performance.now() - ultimaVoz > PAUSA_VOZ_ENCUADRE_MS) {
+          hablar(INDICACIONES[indicacion] || INDICACION_INICIAL);
+          ultimaVoz = performance.now();
+        }
+        anterior = indicacion;
+      }
+      await esperar(PAUSA_ENCUADRE_MS);
+    }
+    return "cancelado";
+  }
+
+  // Cuenta regresiva. Devuelve false si la persona se salio de la silueta (o se cancelo).
+  async function contar(vigente, revisar) {
+    if (!vigente()) return false;
+    el.estado.textContent = "Quédese quieto dentro de la silueta.";
+    el.cuenta.hidden = false;
+    let completa = true;
+    for (let n = CUENTA_REGRESIVA; n > 0 && completa; n--) {
+      el.cuenta.textContent = n;
+      const [indicacion] = await Promise.all([revisar ? pedirEncuadre() : null, esperar(1000)]);
+      if (!vigente()) return false;
+      if (indicacion !== null && indicacion !== "listo") {
+        // Se confirma con otro cuadro: uno suelto puede salir movido.
+        const otra = await pedirEncuadre();
+        if (!vigente()) return false;
+        if (otra !== null && otra !== "listo") {
+          mostrarIndicacion(otra);
+          completa = false;
+        }
+      }
+    }
+    el.cuenta.hidden = true;
+    return completa;
   }
 
   function videoListo() {
@@ -264,7 +371,7 @@
   // Toma un cuadro con el MISMO recorte vertical (3:4) que la persona ve en pantalla,
   // asi lo que se evalua es lo que estaba dentro de la guia (y no alguien al lado).
   // No se voltea como espejo: la evidencia queda como la ve la camara.
-  function tomarCuadro() {
+  function tomarCuadro(anchoMaximo) {
     const ancho = el.video.videoWidth;
     const alto = el.video.videoHeight;
     let recorteAncho = ancho;
@@ -272,7 +379,7 @@
     if (ancho / alto > 3 / 4) recorteAncho = Math.round((alto * 3) / 4);
     else recorteAlto = Math.round((ancho * 4) / 3);
 
-    const escala = Math.min(1, ANCHO_MAXIMO / recorteAncho);
+    const escala = Math.min(1, anchoMaximo / recorteAncho);
     lienzo.width = Math.round(recorteAncho * escala);
     lienzo.height = Math.round(recorteAlto * escala);
     lienzo.getContext("2d").drawImage(

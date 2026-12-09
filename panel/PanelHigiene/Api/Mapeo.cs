@@ -11,7 +11,11 @@ public static class Mapeo
     public static EmpleadoDto Empleado(Empleado e) => new(
         e.NumeroEmpleado, e.Nombre, e.Puesto, e.Activo,
         new AreaDto(e.AreaId, e.Area!.Nombre),
-        e.Area.PrendasObligatorias.Select(p => p.ToString()).ToList());
+        e.Area.PrendasObligatorias.Select(p => p.ToString()).ToList(), e.EsSupervisor);
+
+    /// <param name="v">Con Detalles, Empleado y Empleado.Area cargados.</param>
+    public static RegistroDto Registro(Verificacion v) => new(
+        v.Empleado!.NumeroEmpleado, v.Empleado.Nombre, v.Empleado.Area!.Nombre, Verificacion(v));
 
     /// <param name="v">Con Detalles cargados.</param>
     public static VerificacionDto Verificacion(Verificacion v) => new(

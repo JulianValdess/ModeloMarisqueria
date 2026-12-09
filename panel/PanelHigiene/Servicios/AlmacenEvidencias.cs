@@ -9,6 +9,10 @@ public class OpcionesEstacion
     /// <summary>Carpeta de las imagenes anotadas. Relativa a la carpeta del panel.
     /// Queda FUERA de wwwroot: son fotos de empleados y no se sirven a cualquiera.</summary>
     public string CarpetaEvidencias { get; set; } = "evidencias";
+
+    /// <summary>Si la Estacion espera a que la persona este dentro de la silueta para tomar las fotos.
+    /// Con false toma las fotos tras la cuenta regresiva, sin revisar la posicion.</summary>
+    public bool ExigirEncuadre { get; set; } = true;
 }
 
 /// <summary>Guarda en disco la imagen anotada de cada verificacion (la evidencia auditable).</summary>

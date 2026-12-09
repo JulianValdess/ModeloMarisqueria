@@ -29,6 +29,9 @@ public class EmpleadoFormulario
     [Display(Name = "Área")]
     [Required(ErrorMessage = "Elija el área.")]
     public int? AreaId { get; set; }
+
+    [Display(Name = "Es supervisor")]
+    public bool EsSupervisor { get; set; }
 }
 
 /// <summary>Alta (/Empleados/Editar) y edicion (/Empleados/Editar/5) de un empleado.</summary>
@@ -54,6 +57,7 @@ public class EditarModel(ContextoHigiene bd) : PageModel
             Formulario = new EmpleadoFormulario
             {
                 NumeroEmpleado = e.NumeroEmpleado, Nombre = e.Nombre, Puesto = e.Puesto, AreaId = e.AreaId,
+                EsSupervisor = e.EsSupervisor,
             };
         }
         await CargarAreasAsync(ct);
@@ -98,6 +102,7 @@ public class EditarModel(ContextoHigiene bd) : PageModel
         empleado.Nombre = nombre;
         empleado.Puesto = puesto;
         empleado.AreaId = Formulario.AreaId!.Value;
+        empleado.EsSupervisor = Formulario.EsSupervisor;
         if (id is null)
             bd.Empleados.Add(empleado);
 

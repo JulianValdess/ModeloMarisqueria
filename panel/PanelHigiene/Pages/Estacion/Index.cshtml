@@ -12,6 +12,8 @@
 <section id="estacion" class="estacion"
          data-url-empleado="@Url.Page("Index", "Empleado")"
          data-url-verificar="@Url.Page("Index", "Verificar")"
+         data-url-encuadre="@Url.Page("Index", "Encuadre")"
+         data-exigir-encuadre="@(Model.ExigirEncuadre ? "si" : "no")"
          data-dispositivo="@Model.DispositivoPorDefecto">
 
     @Html.AntiForgeryToken()
@@ -63,14 +65,14 @@
             </div>
         </div>
 
-        <div class="camara">
+        <div id="camara" class="camara">
             <video id="video" class="camara__video" playsinline muted></video>
             @* Guia de encuadre: cabeza arriba y el cuerpo hasta la cadera, que es el borde de abajo. *@
             <svg class="camara__guia" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                 <ellipse cx="150" cy="95" rx="48" ry="58" />
                 <path d="M40 400 L40 250 Q40 185 105 172 L125 168 Q150 182 175 168 L195 172 Q260 185 260 250 L260 400" />
             </svg>
-            <p class="camara__indicacion">Colóquese dentro de la silueta, de la cadera para arriba</p>
+            <p id="indicacion" class="camara__indicacion">Colóquese dentro de la silueta, de la cadera para arriba</p>
             <div id="cuenta" class="camara__cuenta" aria-live="assertive" hidden></div>
             <div id="destello" class="camara__destello" hidden></div>
         </div>

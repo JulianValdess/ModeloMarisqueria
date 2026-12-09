@@ -389,6 +389,13 @@ h1 {
   pointer-events: none;
 }
 
+/* La persona ya esta bien colocada: silueta verde y continua. */
+.camara--lista .camara__guia {
+  stroke: #4ade80;
+  stroke-width: 6;
+  stroke-dasharray: none;
+}
+
 .camara__indicacion {
   position: absolute;
   inset: auto 0 0;

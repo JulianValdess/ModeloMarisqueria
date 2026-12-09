@@ -24,6 +24,10 @@ public record RespuestaDeteccion(
 
 public record DeteccionPrenda(ClasePrenda Clase, bool Detectado, decimal Confianza, int[]? Caja);
 
+/// <summary>Lo que devuelve POST /encuadre: si la persona esta bien colocada y, si no, que corregir
+/// ("alejese", "centrese"...; la lista esta en servicio-ia/README.md).</summary>
+public record RespuestaEncuadre(bool Listo, string Indicacion);
+
 /// <summary>El servicio no respondio, respondio con error o con algo que no se entiende.
 /// En cualquiera de esos casos NO se registra la verificacion.</summary>
 public class ServicioDeteccionNoDisponible(string motivo, Exception? causa = null) : Exception(motivo, causa);
@@ -102,6 +106,36 @@ public class ServicioDeteccion(HttpClient http, ILogger<ServicioDeteccion> logge
             }
 
             return Validar(cruda);
+        }
+    }
+
+    /// <summary>
+    /// Pregunta si la persona esta bien colocada para la foto. Solo ayuda a tomarla: no decide si
+    /// cumple ni guarda nada. Se espera poco, porque la Estacion pregunta varias veces por segundo.
+    /// </summary>
+    public async Task<RespuestaEncuadre> RevisarEncuadreAsync(IFormFile cuadro, CancellationToken ct)
+    {
+        using var limite = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limite.CancelAfter(TimeSpan.FromSeconds(4));
+
+        using var formulario = new MultipartFormDataContent();
+        var contenido = new StreamContent(cuadro.OpenReadStream());
+        contenido.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+        formulario.Add(contenido, "imagen", "cuadro.jpg");
+
+        try
+        {
+            using var respuesta = await http.PostAsync("encuadre", formulario, limite.Token);
+            respuesta.EnsureSuccessStatusCode();
+            var encuadre = await respuesta.Content.ReadFromJsonAsync<RespuestaEncuadre>(Json, limite.Token);
+            return string.IsNullOrEmpty(encuadre?.Indicacion)
+                ? throw new ServicioDeteccionNoDisponible("La respuesta del encuadre está incompleta.")
+                : encuadre;
+        }
+        catch (Exception e) when (e is HttpRequestException or JsonException
+                                  || (e is OperationCanceledException && !ct.IsCancellationRequested))
+        {
+            throw new ServicioDeteccionNoDisponible("No se pudo revisar el encuadre.", e);
         }
     }
 

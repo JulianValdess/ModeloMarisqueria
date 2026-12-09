@@ -9,7 +9,13 @@
 @* Parcial de un renglon: con htmx, el boton de baja/reactivar reemplaza solo este <tr>. *@
 <tr class="@(Model.Activo ? "" : "fila-inactiva")">
     <td class="font-monospace">@Model.NumeroEmpleado</td>
-    <td>@Model.Nombre</td>
+    <td>
+        @Model.Nombre
+        @if (Model.EsSupervisor)
+        {
+            <span class="badge text-bg-primary">Supervisor</span>
+        }
+    </td>
     <td>@Model.Puesto</td>
     <td>@Model.Area?.Nombre</td>
     <td>
