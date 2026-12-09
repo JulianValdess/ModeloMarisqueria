@@ -258,7 +258,7 @@ Los pesos del modelo, el dataset y las capturas de evidencia **no viven en git**
 | Qué | Dónde se publica | Enlace |
 |---|---|---|
 | Pesos entrenados (`*.pt`) | **Release de GitHub** de este repositorio | [v1.0](https://github.com/JulianValdess/ModeloMarisqueria/releases/tag/v1.0) |
-| Dataset (imágenes y etiquetas) | **Mendeley Data** | _(pendiente, cuando se publique)_ |
+| Dataset (imágenes y etiquetas) | **Mendeley Data** | <https://doi.org/10.17632/jxyfx9rxwm.1> |
 | Capturas de evidencia | No se publican: son fotos de empleados y se quedan en el equipo donde corre el panel | — |
 
 ### Pesos: cómo se publican y cómo se descargan
@@ -277,5 +277,5 @@ En `servicio-ia/.env` ponga `MODO_SIMULADO=false` y `VERSION_MODELO=v1.0`, y rei
 
 ### Dataset: cómo se descarga
 
-Descargue el dataset desde Mendeley Data y descomprímalo en `modelo/dataset/`
+Descargue el dataset desde [Mendeley Data](https://doi.org/10.17632/jxyfx9rxwm.1) y descomprímalo en `modelo/dataset/`
 _(pendiente: estructura de carpetas esperada)_.

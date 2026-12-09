@@ -161,7 +161,9 @@ Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado 
 
 - [x] Maryjose: Release `v1.0` publicado con `best.pt` (SHA-256
   `4cf24ff2b00f20d0e72ca58714b0be80f8b9c9c4e647edc37049b08ae05fb9a4`) y sus métricas.
-- [ ] Maryjose: publicar el dataset en Mendeley Data y poner el enlace en el README.
+- [x] Dataset en Mendeley Data, DOI `10.17632/jxyfx9rxwm.1` (https://doi.org/10.17632/jxyfx9rxwm.1). Lo subió
+  Julián el 2026-12-08 con el paquete que armó Maryjose (`modelo/dataset/mendeley/`). Se pulsó Publish el 2026-12-09;
+  Mendeley lo revisa antes de activar el DOI.
 - [x] Julián: `best.pt` instalado en su PC con `MODO_SIMULADO=false` y `VERSION_MODELO=v1.0`. `/salud`
   sin error y `/detectar` con la forma del contrato (~0.3 s por ráfaga de 5 cuadros en CPU). Solo se
   probó con imágenes SIN las prendas: falta ver que las detecte.
@@ -477,7 +479,7 @@ Ya están en `.gitignore`.
 - Los pesos se publican como Release de GitHub y el dataset en Mendeley Data (enlaces en el README).
 - Flujo para compartir (README, «Lista para cuando termine sus cambios»): se clona una vez y luego
   `git pull` de `main`; cada quien integra su rama a `main` por PR después de `git merge main` en su
-  rama. **Pendiente:** el enlace de Mendeley en el README, cuando se publique el dataset.
+  rama. El enlace de Mendeley ya está en el README.
 
 ## Estado
 
