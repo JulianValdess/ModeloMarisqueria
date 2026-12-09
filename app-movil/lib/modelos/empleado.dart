@@ -8,6 +8,7 @@ class Empleado {
     required this.areaId,
     required this.areaNombre,
     required this.requisitos,
+    this.esSupervisor = false,
   });
 
   final String numeroEmpleado;
@@ -22,6 +23,9 @@ class Empleado {
   /// Prendas que exige su area, en orden: gorra, cubrebocas, mandil.
   final List<String> requisitos;
 
+  /// Ve los registros y estadisticas de todos, y puede verificar a otros. Se marca en el panel (Empleados).
+  final bool esSupervisor;
+
   factory Empleado.fromJson(Map<String, dynamic> json) {
     final area = json['area'] as Map<String, dynamic>;
     return Empleado(
@@ -32,6 +36,8 @@ class Empleado {
       areaId: area['id'] as int,
       areaNombre: area['nombre'] as String,
       requisitos: (json['requisitos'] as List<dynamic>).cast<String>(),
+      // Una sesion guardada por una version anterior de la app no trae este dato.
+      esSupervisor: json['esSupervisor'] as bool? ?? false,
     );
   }
 
@@ -43,5 +49,6 @@ class Empleado {
         'activo': activo,
         'area': {'id': areaId, 'nombre': areaNombre},
         'requisitos': requisitos,
+        'esSupervisor': esSupervisor,
       };
 }

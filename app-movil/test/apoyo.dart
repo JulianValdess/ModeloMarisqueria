@@ -14,7 +14,20 @@ const empleado1001 = {
   'activo': true,
   'area': {'id': 1, 'nombre': 'Cocina'},
   'requisitos': ['gorra', 'cubrebocas', 'mandil'],
+  'esSupervisor': false,
 };
+
+final supervisor3003 = {
+  ...empleado1001,
+  'numeroEmpleado': '3003',
+  'nombre': 'Diego Flores Cruz',
+  'esSupervisor': true,
+};
+
+const areas = [
+  {'id': 2, 'nombre': 'Barra'},
+  {'id': 1, 'nombre': 'Cocina'},
+];
 
 const resumen1001 = {
   'numeroEmpleado': '1001',
@@ -56,6 +69,23 @@ final pagina1001 = {
   ],
 };
 
+/// Dos paginas de registros; con resultado=no-cumple, solo el que no cumplio.
+Map<String, dynamic> registros(Map<String, String> filtros) {
+  Map<String, dynamic> registro(String numero, String nombre, Map<String, dynamic> v) =>
+      {'numeroEmpleado': numero, 'nombre': nombre, 'area': 'Cocina', 'verificacion': v};
+  final ana = registro('1001', 'Ana Lopez Ruiz', verificacion(2, cumple: false, faltaron: ['mandil']));
+  final carlos = registro('1002', 'Carlos Medina Soto', verificacion(1, cumple: true));
+  final soloFallas = filtros['resultado'] == 'no-cumple';
+  final pagina = int.parse(filtros['pagina']!);
+  return {
+    'pagina': pagina,
+    'tamanoPagina': 20,
+    'total': soloFallas ? 1 : 2,
+    'totalPaginas': soloFallas ? 1 : 2,
+    'elementos': [pagina == 1 ? ana : carlos],
+  };
+}
+
 Map<String, dynamic> chequeo(String numero, String nombre, String area, {List<String> faltaron = const []}) => {
       'numeroEmpleado': numero,
       'nombre': nombre,
@@ -81,8 +111,21 @@ final tableros = {
   'area': null,
   'totalVerificaciones': 112,
   'totalIncumplimientos': 58,
-  'tarjetas': {},
-  'porDia': [],
+  'tarjetas': {
+    'dia': '2026-11-29',
+    'esHoy': true,
+    'verificaciones': 5,
+    'cumplen': 3,
+    'porcentaje': 60.0,
+    'empleadosActivos': 8,
+    'sinVerificar': 4,
+    'noHanCumplido': 2,
+  },
+  'porDia': [
+    {'etiqueta': '2026-11-27', 'verificaciones': 4, 'cumplen': 1, 'porcentaje': 25.0},
+    {'etiqueta': '2026-11-28', 'verificaciones': 0, 'cumplen': 0, 'porcentaje': null},
+    {'etiqueta': '2026-11-29', 'verificaciones': 5, 'cumplen': 3, 'porcentaje': 60.0},
+  ],
   'porArea': [
     {'etiqueta': 'Barra', 'verificaciones': 28, 'cumplen': 10, 'porcentaje': 35.7},
     {'etiqueta': 'Cocina', 'verificaciones': 42, 'cumplen': 19, 'porcentaje': 45.2},
@@ -149,12 +192,15 @@ ClienteApi apiFalsa({bool caida = false, bool lenta = false, bool deteccionCaida
     }
     if (ruta == '/api/supervision/turno-actual') return _json(turnoActual);
     if (ruta == '/api/tableros/resumen') return _json(tableros);
+    if (ruta == '/api/areas') return _json(areas);
+    if (ruta == '/api/verificaciones') return _json(registros(solicitud.url.queryParameters));
     if (ruta == '/api/empleados/1001/resumen') return _json(resumen1001);
     if (ruta == '/api/empleados/1001/verificaciones') return _json(pagina1001);
 
     final numero = solicitud.url.pathSegments.last;
     return switch (numero) {
       '1001' => _json(empleado1001),
+      '3003' => _json(supervisor3003),
       '2002' => _json({...empleado1001, 'numeroEmpleado': '2002', 'nombre': 'Dado De Baja', 'activo': false}),
       '5000' => http.Response('{"title":"Error","status":500}', 500),
       _ => _problema(404, 'No existe el número de empleado $numero.'),

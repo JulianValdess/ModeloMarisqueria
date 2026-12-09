@@ -13,6 +13,11 @@ public class Empleado
     public string Puesto { get; set; } = "";
     public int AreaId { get; set; }
     public bool Activo { get; set; } = true;
+
+    /// <summary>En la app movil ve Supervision, Registros, Estadisticas y Verificar. Los demas solo ven
+    /// su historial. No es seguridad: no hay contrasena, quien sepa el numero entra.</summary>
+    public bool EsSupervisor { get; set; }
+
     public DateTime FechaAlta { get; set; }
 
     public Area? Area { get; set; }

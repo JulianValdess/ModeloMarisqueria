@@ -10,18 +10,23 @@ namespace PanelHigiene.Pages.Estacion;
 
 /// <summary>
 /// Estacion de verificacion. El flujo de captura (teclado, camara, rafaga, voz) es JavaScript
-/// (wwwroot/js/estacion.js); aqui solo estan los dos pasos que tocan la base y el servicio:
+/// (wwwroot/js/estacion.js); aqui solo estan los pasos que tocan la base y el servicio:
 ///   GET  ?handler=Empleado&amp;numero=1001   busca al empleado y lo que exige su area
+///   POST ?handler=Encuadre                  pregunta si la persona esta dentro de la silueta
 ///   POST ?handler=Verificar                 manda la rafaga al servicio, evalua y guarda
 /// </summary>
 public class IndexModel(
     ContextoHigiene bd,
     ServicioVerificacion verificacion,
+    ServicioDeteccion deteccion,
     IOptions<OpcionesEstacion> opciones,
     ILogger<IndexModel> logger) : PageModel
 {
     /// <summary>Nombre del equipo cuando el navegador no tiene uno propio.</summary>
     public string DispositivoPorDefecto => opciones.Value.Dispositivo;
+
+    /// <summary>Si se espera a que la persona este dentro de la silueta (appsettings.json).</summary>
+    public bool ExigirEncuadre => opciones.Value.ExigirEncuadre;
 
     public void OnGet()
     {
@@ -51,6 +56,23 @@ public class IndexModel(
             // En el orden de las prendas (gorra, cubrebocas, mandil), no alfabetico.
             requisitos = empleado.Area.Requisitos.Where(r => r.Obligatorio).Select(r => r.Clase).Order().Select(c => c.ToString()),
         });
+    }
+
+    /// <summary>No guarda nada: solo le dice a la pantalla si ya puede tomar las fotos.</summary>
+    public async Task<IActionResult> OnPostEncuadreAsync(IFormFile? cuadro, CancellationToken ct)
+    {
+        if (cuadro is null)
+            return Error(400, "No llegó la imagen de la cámara.");
+        try
+        {
+            var encuadre = await deteccion.RevisarEncuadreAsync(cuadro, ct);
+            return new JsonResult(new { listo = encuadre.Listo, indicacion = encuadre.Indicacion });
+        }
+        catch (ServicioDeteccionNoDisponible e)
+        {
+            logger.LogWarning("Encuadre sin revisar: {Motivo}", e.Message);
+            return Error(503, "No se pudo revisar la posición.");
+        }
     }
 
     public async Task<IActionResult> OnPostVerificarAsync(int empleadoId, string? dispositivo, List<IFormFile> cuadros, CancellationToken ct)

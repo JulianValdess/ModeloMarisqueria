@@ -28,7 +28,7 @@ public static class SembradorDatos
         // Que prendas exige cada area. Se guardan las tres en cada una, con su bandera.
         AgregarRequisitos(cocina, gorra: true, cubrebocas: true, mandil: true);
         AgregarRequisitos(barra, gorra: true, cubrebocas: true, mandil: true);
-        AgregarRequisitos(servicio, gorra: true, cubrebocas: true, mandil: false);
+        AgregarRequisitos(servicio, gorra: false, cubrebocas: true, mandil: true);
 
         bd.Areas.AddRange(cocina, barra, servicio);
 
@@ -41,7 +41,7 @@ public static class SembradorDatos
             new Empleado { NumeroEmpleado = "2002", Nombre = "Sofia Castro Nunez", Puesto = "Ayudante de barra", Area = barra, FechaAlta = hoy },
             new Empleado { NumeroEmpleado = "3001", Nombre = "Miguel Torres Rivas", Puesto = "Mesero", Area = servicio, FechaAlta = hoy },
             new Empleado { NumeroEmpleado = "3002", Nombre = "Paola Jimenez Mora", Puesto = "Mesera", Area = servicio, FechaAlta = hoy },
-            new Empleado { NumeroEmpleado = "3003", Nombre = "Diego Flores Cruz", Puesto = "Capitan de meseros", Area = servicio, FechaAlta = hoy });
+            new Empleado { NumeroEmpleado = "3003", Nombre = "Diego Flores Cruz", Puesto = "Capitan de meseros", Area = servicio, FechaAlta = hoy, EsSupervisor = true });
 
         bd.SaveChanges();
         logger.LogInformation("Datos de prueba sembrados: 3 areas y 8 empleados.");

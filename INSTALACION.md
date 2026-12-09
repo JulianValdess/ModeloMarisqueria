@@ -126,7 +126,11 @@ dotnet ef database update
 ```
 
 Crea la base `PanelHigiene` con sus tablas. Al arrancar el panel en modo desarrollo se cargan
-**3 áreas y 8 empleados de prueba** si la base está vacía (números 1001, 1002, 2001, 2002…).
+**3 áreas y 8 empleados de prueba** si la base está vacía (números 1001, 1002, 2001, 2002…). El
+`3003` es supervisor: en la app ve los registros y estadísticas de todos. Se cambia en **Empleados → Editar**.
+
+Si **ya tenía la base** y bajó cambios con `git pull`, corra otra vez `dotnet ef database update`: aplica
+solo las migraciones que falten, sin borrar datos.
 
 ### 3.3 Arrancar el panel
 
@@ -181,6 +185,15 @@ uvicorn app.main:app --port 8000
   `servicio-ia\modelos\best.pt`, ponga `MODO_SIMULADO=false` y
   `VERSION_MODELO` con la versión del Release (p. ej. `v1.0`) en `.env` y reinicie. `/salud` debe decir
   `"modelo_cargado": true`.
+- **Modelo de pose** (para que la Estación espere a que la persona esté dentro de la silueta). Se
+  descarga una sola vez, con internet, desde `servicio-ia` y con el `.venv` activado. Después reinicie:
+
+  ```powershell
+  python -c "from ultralytics import YOLO; YOLO('modelos/yolov8n-pose.pt')"
+  ```
+
+  `/salud` debe decir `"encuadre_disponible": true`. Hágalo antes de una demostración sin internet. Para
+  apagar esta revisión: `"ExigirEncuadre": false` en `panel\PanelHigieneppsettings.json` y reinicie el panel.
 
 Si `pip` falla con `torch`, revise que sea Python **3.13** de 64 bits (`py -3.13 -c "import struct; print(struct.calcsize('P')*8)"` → 64).
 
@@ -223,8 +236,8 @@ desconocidos»).
   ```
 
   (`adb` está en `%LOCALAPPDATA%\Android\Sdk\platform-tools`.)
-- **Voz en español** para que «Verificar» diga el resultado: *Ajustes › Accesibilidad › Texto a
-  voz*, instale el idioma español. Hágalo **con internet y antes de la demostración**.
+- **Voz**: no hay que instalar nada, la app trae sus grabaciones. *Opcional:* para que también diga el
+  nombre de la persona, instale el español en *Ajustes › Accesibilidad › Texto a voz*.
 - **Cámara**: la app la pide al entrar a «Verificar». En el emulador la cámara es una escena virtual.
 
 ---
@@ -245,6 +258,7 @@ desconocidos»).
 | <http://localhost:5122> | Se ve el panel con el logo de la marisquería |
 | Estación: número `1001`, mirar a la cámara | Dice el resultado en voz alta y aparece en Registros |
 | App: entrar con `1001` | Mi historial con su racha |
+| App: entrar con un supervisor (`3003`) | Cinco secciones; en Registros se ven todos, con su foto |
 | App › Verificar con `2001` | Resultado en verde o rojo y aparece en Registros del panel |
 | Pruebas automáticas | `cd panel\PanelHigiene; dotnet build` · `cd app-movil; flutter test` · `cd servicio-ia; pytest` |
 
@@ -257,7 +271,7 @@ desconocidos»).
 | La Estación dice que el servicio no responde | Falta arrancar el servicio (paso 4); el panel lo busca en `http://localhost:8000` (`appsettings.json` › `ServicioIa:Url`) |
 | La app dice que no puede conectar con el servidor | El panel no corre, la `urlApi` es incorrecta, o (teléfono real) falta `--urls http://0.0.0.0:5122` y el firewall |
 | «Hoy» en el panel y «Ayer» en la app | Zona horaria del teléfono (paso 5.3) |
-| La app no habla | No hay voz en español instalada en el teléfono (paso 5.3); la app avisa |
+| La app no habla | Suba el volumen **multimedia** del teléfono (no el de llamada) |
 | La PC se queda sin memoria al compilar la app | `cd app-movil\android; .\gradlew --stop` después de compilar |
 | `flutter` no se reconoce | Falta `C:\src\flutter\bin` en Path (paso 1.2) |
 

@@ -101,6 +101,9 @@ namespace PanelHigiene.Datos.Migraciones
                     b.Property<int>("AreaId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("EsSupervisor")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("FechaAlta")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(0)")

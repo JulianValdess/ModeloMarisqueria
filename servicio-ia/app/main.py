@@ -2,6 +2,7 @@
 Servicio de deteccion de equipo de higiene.
 
   POST /detectar  una o varias imagenes (rafaga) -> que prendas trae y la imagen anotada
+  POST /encuadre  una imagen -> si la persona esta bien colocada para la foto
   GET  /salud     modo de operacion y version del modelo cargado
 
 Arranque:  uvicorn app.main:app --port 8000   (desde la carpeta servicio-ia/)
@@ -18,7 +19,8 @@ from app import rafaga
 from app.configuracion import CLASES, Configuracion
 from app.detector_simulado import DetectorSimulado
 from app.detector_yolo import DetectorYolo, ErrorModelo
-from app.esquemas import Deteccion, RespuestaDeteccion, RespuestaSalud
+from app.encuadre import EncuadreSimulado, EvaluadorEncuadre
+from app.esquemas import Deteccion, RespuestaDeteccion, RespuestaEncuadre, RespuestaSalud
 from app.imagenes import ImagenInvalida, a_base64_jpeg, anotar, leer_imagen
 
 log = logging.getLogger("servicio-ia")
@@ -47,6 +49,14 @@ def crear_app(config: Configuracion | None = None) -> FastAPI:
         except ErrorModelo as e:
             app.state.error_modelo = str(e)
             log.error("No se cargo el modelo: %s", e)
+
+        # El encuadre es una ayuda: si no carga, /detectar sigue funcionando.
+        app.state.encuadre = None
+        try:
+            app.state.encuadre = (EncuadreSimulado() if config.modo_simulado
+                                  else EvaluadorEncuadre(config.ruta_modelo_pose_absoluta()))
+        except Exception as e:
+            log.warning("Sin revision de encuadre: %s", e)
         yield
 
     app = FastAPI(title="Servicio IA - Equipo de higiene", lifespan=ciclo_de_vida)
@@ -68,6 +78,7 @@ def crear_app(config: Configuracion | None = None) -> FastAPI:
             modelo_cargado=detector is not None,
             version_modelo=detector.version if detector else None,
             umbral=config.umbral_confianza,
+            encuadre_disponible=app.state.encuadre is not None,
             error=app.state.error_modelo,
         )
 
@@ -109,6 +120,18 @@ def crear_app(config: Configuracion | None = None) -> FastAPI:
                          for p in resultado.prendas],
             imagen_anotada_base64=a_base64_jpeg(anotada),
         )
+
+    # Sin async: asi FastAPI la corre en otro hilo y no detiene las demas peticiones.
+    @app.post("/encuadre", response_model=RespuestaEncuadre)
+    def encuadre(imagen: Annotated[UploadFile, File(description="Un cuadro de la camara")]) -> RespuestaEncuadre:
+        if app.state.encuadre is None:
+            raise HTTPException(503, "La revision de encuadre no esta disponible.")
+        try:
+            cuadro = leer_imagen(imagen.file.read(), imagen.filename or "sin nombre")
+        except ImagenInvalida as e:
+            raise HTTPException(400, str(e)) from e
+        indicacion = app.state.encuadre.revisar(cuadro)
+        return RespuestaEncuadre(listo=indicacion == "listo", indicacion=indicacion)
 
     return app
 

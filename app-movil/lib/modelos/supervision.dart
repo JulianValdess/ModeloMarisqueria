@@ -1,4 +1,14 @@
-// Respuestas de la API para "Supervision".
+// Respuestas de la API para "Supervision" y "Estadisticas".
+
+/// Un area, para los filtros (GET /api/areas).
+class Area {
+  Area({required this.id, required this.nombre});
+
+  final int id;
+  final String nombre;
+
+  factory Area.fromJson(Map<String, dynamic> j) => Area(id: j['id'] as int, nombre: j['nombre'] as String);
+}
 
 /// Un empleado en la lista del turno (GET /api/supervision/turno-actual).
 class Chequeo {
@@ -85,26 +95,69 @@ class Falta {
 }
 
 class EmpleadoTablero {
-  EmpleadoTablero({required this.nombre, required this.area, required this.verificaciones, this.porcentaje, required this.diasConIncidencia});
+  EmpleadoTablero({
+    required this.numeroEmpleado,
+    required this.nombre,
+    required this.area,
+    required this.verificaciones,
+    required this.cumplen,
+    this.porcentaje,
+    required this.diasConIncidencia,
+  });
 
+  final String numeroEmpleado;
   final String nombre;
   final String area;
   final int verificaciones;
+  final int cumplen;
   final double? porcentaje;
   final int diasConIncidencia;
 
   factory EmpleadoTablero.fromJson(Map<String, dynamic> j) => EmpleadoTablero(
+        numeroEmpleado: j['numeroEmpleado'] as String,
         nombre: j['nombre'] as String,
         area: j['area'] as String,
         verificaciones: j['verificaciones'] as int,
+        cumplen: j['cumplen'] as int,
         porcentaje: (j['porcentaje'] as num?)?.toDouble(),
         diasConIncidencia: (j['diasConIncidencia'] as List<dynamic>).length,
+      );
+}
+
+/// Las tarjetas de Tableros: de hoy si hoy esta en el periodo; si no, de su ultimo dia.
+class Tarjetas {
+  Tarjetas({
+    required this.verificaciones,
+    required this.cumplen,
+    this.porcentaje,
+    required this.empleadosActivos,
+    required this.sinVerificar,
+    required this.noHanCumplido,
+  });
+
+  final int verificaciones;
+  final int cumplen;
+  final double? porcentaje;
+  final int empleadosActivos;
+  final int sinVerificar;
+  final int noHanCumplido;
+
+  int get pendientes => sinVerificar + noHanCumplido;
+
+  factory Tarjetas.fromJson(Map<String, dynamic> j) => Tarjetas(
+        verificaciones: j['verificaciones'] as int,
+        cumplen: j['cumplen'] as int,
+        porcentaje: (j['porcentaje'] as num?)?.toDouble(),
+        empleadosActivos: j['empleadosActivos'] as int,
+        sinVerificar: j['sinVerificar'] as int,
+        noHanCumplido: j['noHanCumplido'] as int,
       );
 }
 
 /// GET /api/tableros/resumen (los mismos indicadores del panel).
 class Tableros {
   Tableros({
+    required this.tarjetas,
     required this.totalVerificaciones,
     required this.totalIncumplimientos,
     required this.porArea,
@@ -114,6 +167,7 @@ class Tableros {
     required this.empleados,
   });
 
+  final Tarjetas tarjetas;
   final int totalVerificaciones;
   final int totalIncumplimientos;
   final List<Porcentaje> porArea;
@@ -130,6 +184,7 @@ class Tableros {
     List<Porcentaje> lista(String clave) =>
         (j[clave] as List<dynamic>).map((p) => Porcentaje.fromJson(p as Map<String, dynamic>)).toList();
     return Tableros(
+      tarjetas: Tarjetas.fromJson(j['tarjetas'] as Map<String, dynamic>),
       totalVerificaciones: j['totalVerificaciones'] as int,
       totalIncumplimientos: j['totalIncumplimientos'] as int,
       porArea: lista('porArea'),

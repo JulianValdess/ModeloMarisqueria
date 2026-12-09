@@ -63,11 +63,39 @@ class ClienteApi {
   Future<TurnoActual> obtenerTurnoActual() async =>
       TurnoActual.fromJson(await _getJson('/api/supervision/turno-actual'));
 
+  /// GET /api/areas, para los filtros.
+  Future<List<Area>> obtenerAreas() async {
+    final lista = await _getJson<List<dynamic>>('/api/areas');
+    return lista.map((a) => Area.fromJson(a as Map<String, dynamic>)).toList();
+  }
+
+  /// GET /api/verificaciones: registros de TODOS los empleados, lo mas reciente primero.
+  /// [empleado] es el numero (empieza con) o parte del nombre; [cumple] null = todos.
+  Future<PaginaRegistros> obtenerRegistros({
+    DateTime? desde,
+    String empleado = '',
+    int? areaId,
+    bool? cumple,
+    int pagina = 1,
+    int tamano = 20,
+  }) async {
+    final filtros = [
+      if (desde != null) 'desde=${_iso(desde)}',
+      if (empleado.trim().isNotEmpty) 'empleado=${Uri.encodeQueryComponent(empleado.trim())}',
+      if (areaId != null) 'areaId=$areaId',
+      if (cumple != null) 'resultado=${cumple ? 'cumple' : 'no-cumple'}',
+      'pagina=$pagina',
+      'tamanoPagina=$tamano',
+    ];
+    return PaginaRegistros.fromJson(await _getJson('/api/verificaciones?${filtros.join('&')}'));
+  }
+
   /// GET /api/tableros/resumen. Sin fechas: los ultimos 30 dias.
-  Future<Tableros> obtenerTableros({DateTime? desde, DateTime? hasta}) async {
+  Future<Tableros> obtenerTableros({DateTime? desde, DateTime? hasta, int? areaId}) async {
     final filtros = [
       if (desde != null) 'desde=${_iso(desde)}',
       if (hasta != null) 'hasta=${_iso(hasta)}',
+      if (areaId != null) 'areaId=$areaId',
     ];
     return Tableros.fromJson(await _getJson('/api/tableros/resumen${filtros.isEmpty ? '' : '?${filtros.join('&')}'}'));
   }
@@ -98,7 +126,8 @@ class ClienteApi {
   /// La direccion completa de una imagen anotada (la API la da relativa).
   Uri urlImagen(String relativa) => config.urlApi.resolve(relativa);
 
-  Future<Map<String, dynamic>> _getJson(String ruta, {String? noEncontrado}) async {
+  /// T es la forma del JSON que se espera: un objeto (Map) o una lista.
+  Future<T> _getJson<T>(String ruta, {String? noEncontrado}) async {
     final url = config.urlApi.resolve(ruta);
     final respuesta = await _enviar(
       () => _http.get(url, headers: {'Accept': 'application/json'}),
@@ -128,24 +157,24 @@ class ClienteApi {
       );
 
   /// Lee el JSON de una respuesta correcta; si es un error, lanza ErrorApi con el mensaje del servidor.
-  Map<String, dynamic> _json(http.Response respuesta, {String? noEncontrado}) {
+  T _json<T>(http.Response respuesta, {String? noEncontrado}) {
     final codigo = respuesta.statusCode;
-    Map<String, dynamic>? cuerpo;
+    Object? cuerpo;
     try {
-      cuerpo = jsonDecode(utf8.decode(respuesta.bodyBytes)) as Map<String, dynamic>;
+      cuerpo = jsonDecode(utf8.decode(respuesta.bodyBytes));
     } catch (_) {
       cuerpo = null;
     }
 
     if (codigo >= 200 && codigo < 300) {
-      if (cuerpo == null) {
+      if (cuerpo is! T || cuerpo == null) {
         throw ErrorApi(TipoErrorApi.servidor, 'El servidor respondió algo que la app no entiende.');
       }
-      return cuerpo;
+      return cuerpo as T;
     }
 
     // Los errores de la API vienen como ProblemDetails, con el mensaje en "detail".
-    final detalle = cuerpo?['detail'] as String?;
+    final detalle = cuerpo is Map<String, dynamic> ? cuerpo['detail'] as String? : null;
     if (codigo == 404) {
       throw ErrorApi(TipoErrorApi.noEncontrado, noEncontrado ?? detalle ?? 'No se encontró lo que se buscaba.');
     }

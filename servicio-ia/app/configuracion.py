@@ -21,6 +21,10 @@ class Configuracion(BaseSettings):
     # Pesos entrenados (best.pt). Una ruta relativa se toma desde la carpeta servicio-ia/.
     ruta_modelo: Path = Path("modelos/best.pt")
 
+    # Modelo de pose ya entrenado, para revisar el encuadre (POST /encuadre). Si el archivo no esta,
+    # el servicio funciona igual y la Estacion toma la foto sin revisar la posicion.
+    ruta_modelo_pose: Path = Path("modelos/yolov8n-pose.pt")
+
     # Version que se reporta al panel. Vacia = se deduce del archivo de pesos.
     version_modelo: str = ""
 
@@ -47,6 +51,7 @@ class Configuracion(BaseSettings):
         return valor
 
     def ruta_modelo_absoluta(self) -> Path:
-        if self.ruta_modelo.is_absolute():
-            return self.ruta_modelo
-        return CARPETA_SERVICIO / self.ruta_modelo
+        return CARPETA_SERVICIO / self.ruta_modelo  # si ya es absoluta, queda igual
+
+    def ruta_modelo_pose_absoluta(self) -> Path:
+        return CARPETA_SERVICIO / self.ruta_modelo_pose

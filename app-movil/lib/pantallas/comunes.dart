@@ -131,3 +131,106 @@ class TituloSeccion extends StatelessWidget {
         ),
       );
 }
+
+/// Cuando ya habia datos y no se pudieron actualizar: se dejan los anteriores y se avisa.
+class AvisoSinActualizar extends StatelessWidget {
+  const AvisoSinActualizar({super.key, required this.error});
+
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        color: Theme.of(context).colorScheme.errorContainer,
+        child: ListTile(
+          leading: const Icon(Icons.wifi_off),
+          title: const Text('No se pudo actualizar'),
+          subtitle: Text(error is ErrorApi ? (error as ErrorApi).mensaje : '$error'),
+        ),
+      );
+}
+
+/// Carga los datos de una seccion la primera vez que se ve, y de nuevo cada vez que se entra a ella
+/// o se vuelve a la app. Asi una verificacion recien hecha aparece sin jalar la lista.
+mixin RecargaAlEntrar<T extends StatefulWidget> on State<T> {
+  late final AppLifecycleListener _ciclo;
+
+  bool esActiva(T pantalla);
+  Future<void> recargar();
+
+  @override
+  void initState() {
+    super.initState();
+    _ciclo = AppLifecycleListener(onResume: () {
+      if (esActiva(widget)) recargar();
+    });
+    if (esActiva(widget)) recargar();
+  }
+
+  @override
+  void didUpdateWidget(T oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (esActiva(widget) && !esActiva(oldWidget)) recargar();
+  }
+
+  @override
+  void dispose() {
+    _ciclo.dispose();
+    super.dispose();
+  }
+}
+
+/// Una cifra grande con su explicacion.
+class Cifra extends StatelessWidget {
+  const Cifra({super.key, required this.valor, required this.texto, this.nota, this.resaltar = false});
+
+  final String valor;
+  final String texto;
+  final String? nota;
+  final bool resaltar;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Card(
+      color: resaltar ? tema.colorScheme.tertiaryContainer : null,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(valor, style: tema.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+            Text(texto),
+            if (nota != null) Text(nota!, style: tema.textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Botones de una sola opcion en un renglon que se desliza (periodo, area...).
+class FiltroOpciones<V> extends StatelessWidget {
+  const FiltroOpciones({super.key, required this.opciones, required this.elegida, required this.alElegir});
+
+  final List<(V, String)> opciones;
+  final V elegida;
+  final ValueChanged<V> alElegir;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final (valor, texto) in opciones)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(texto),
+                  selected: valor == elegida,
+                  onSelected: (_) => alElegir(valor),
+                ),
+              ),
+          ],
+        ),
+      );
+}

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PanelHigiene.Datos;
+using PanelHigiene.Pages.Registros;
 using PanelHigiene.Servicios;
 
 namespace PanelHigiene.Api;
@@ -85,6 +86,47 @@ public class VerificacionesController(
             v.UmbralUsado, v.VersionModelo, v.CuadrosEvaluados, v.FechaHora, Mapeo.UrlImagen(v.Id));
 
         return CreatedAtAction(nameof(Obtener), new { id = v.Id }, dto);
+    }
+
+    /// <summary>Registros de TODOS los empleados, lo más reciente primero, paginados.</summary>
+    /// <remarks>
+    /// Usa los mismos filtros que la pantalla de Registros del panel. La app lo muestra solo a supervisores.
+    /// Como el sistema no tiene contraseñas, la API no comprueba quién la llama.
+    /// </remarks>
+    /// <param name="desde">Desde esta fecha (yyyy-MM-dd), opcional.</param>
+    /// <param name="hasta">Hasta esta fecha, incluida (yyyy-MM-dd), opcional.</param>
+    /// <param name="empleado">Número (empieza con) o parte del nombre, opcional.</param>
+    /// <param name="areaId">Solo esta área (opcional).</param>
+    /// <param name="resultado">«cumple», «no-cumple» o vacío (todos).</param>
+    /// <param name="pagina">Página, desde 1.</param>
+    /// <param name="tamanoPagina">Elementos por página (1 a 100).</param>
+    /// <param name="ct">Cancelación.</param>
+    /// <response code="200">Una página de registros.</response>
+    /// <response code="400">Página o tamaño fuera de rango.</response>
+    [HttpGet]
+    [Produces("application/json")]
+    [ProducesResponseType<PaginaDto<RegistroDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PaginaDto<RegistroDto>>> Listar(DateOnly? desde, DateOnly? hasta, string? empleado,
+        int? areaId, string? resultado, int pagina = 1, int tamanoPagina = 20, CancellationToken ct = default)
+    {
+        if (pagina < 1 || tamanoPagina is < 1 or > EmpleadosController.TamanoPaginaMaximo)
+            return Problem(statusCode: 400, title: "Paginación no válida",
+                detail: $"La página empieza en 1 y el tamaño va de 1 a {EmpleadosController.TamanoPaginaMaximo}.");
+
+        var filtro = new FiltroRegistros { Desde = desde, Hasta = hasta, Empleado = empleado, Area = areaId, Resultado = resultado };
+        var consulta = filtro.Aplicar(bd.Verificaciones.AsNoTracking());
+
+        var total = await consulta.CountAsync(ct);
+        var elementos = await consulta
+            .OrderByDescending(v => v.FechaHora).ThenByDescending(v => v.Id)
+            .Skip((pagina - 1) * tamanoPagina).Take(tamanoPagina)
+            .Include(v => v.Detalles)
+            .Include(v => v.Empleado).ThenInclude(e => e!.Area)
+            .ToListAsync(ct);
+
+        return new PaginaDto<RegistroDto>(pagina, tamanoPagina, total,
+            (int)Math.Ceiling(total / (double)tamanoPagina), elementos.Select(Mapeo.Registro).ToList());
     }
 
     /// <summary>Una verificación por su folio.</summary>

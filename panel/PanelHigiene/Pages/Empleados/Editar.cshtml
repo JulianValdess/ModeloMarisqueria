@@ -39,6 +39,12 @@
         <span asp-validation-for="Formulario.AreaId" class="text-danger"></span>
     </div>
 
+    <div class="formulario__campo form-check">
+        <input asp-for="Formulario.EsSupervisor" class="form-check-input" aria-describedby="ayuda-supervisor" />
+        <label asp-for="Formulario.EsSupervisor" class="form-check-label"></label>
+        <div id="ayuda-supervisor" class="form-text">En la app móvil puede ver los registros con foto y las estadísticas de todos, y verificar a otros.</div>
+    </div>
+
     @if (!Model.EsNuevo && !Model.Activo)
     {
         <p class="alert alert-secondary">Este empleado está dado de baja: no puede verificarse en la Estación. Se reactiva desde la lista.</p>

@@ -13,7 +13,9 @@ namespace PanelHigiene.Api;
 /// <param name="Activo">Falso si está dado de baja: no puede verificarse.</param>
 /// <param name="Area">Su área de trabajo.</param>
 /// <param name="Requisitos">Prendas obligatorias en su área, en orden: gorra, cubrebocas, mandil.</param>
-public record EmpleadoDto(string NumeroEmpleado, string Nombre, string Puesto, bool Activo, AreaDto Area, IReadOnlyList<string> Requisitos);
+/// <param name="EsSupervisor">Si la app le muestra Supervisión, Registros, Estadísticas y Verificar.</param>
+public record EmpleadoDto(string NumeroEmpleado, string Nombre, string Puesto, bool Activo, AreaDto Area,
+    IReadOnlyList<string> Requisitos, bool EsSupervisor);
 
 /// <summary>Un área.</summary>
 public record AreaDto(int Id, string Nombre);
@@ -38,6 +40,13 @@ public record PaginaDto<T>(int Pagina, int TamanoPagina, int Total, int TotalPag
 /// <param name="ImagenUrl">Imagen anotada (evidencia), relativa a la dirección del panel.</param>
 public record VerificacionDto(int Id, DateTime FechaHora, bool Cumple, IReadOnlyList<string> Faltaron,
     IReadOnlyList<PrendaDto> Prendas, decimal Umbral, string VersionModelo, string Dispositivo, string ImagenUrl);
+
+/// <summary>Un registro de la lista de todos los empleados: de quién es y su verificación.</summary>
+/// <param name="NumeroEmpleado">Número de quien se verificó.</param>
+/// <param name="Nombre">Su nombre.</param>
+/// <param name="Area">Su área actual.</param>
+/// <param name="Verificacion">La verificación, igual que en su historial.</param>
+public record RegistroDto(string NumeroEmpleado, string Nombre, string Area, VerificacionDto Verificacion);
 
 /// <summary>Resultado de una prenda en una verificación.</summary>
 /// <param name="Clase">gorra, cubrebocas o mandil.</param>
