@@ -119,3 +119,6 @@ panel/**/evidencias/
 servicio-ia/capturas/
 docs/evidencias/*
 !docs/evidencias/.gitkeep
+
+# ---------- Resultados del entrenamiento comprimidos ----------
+/*.rar

@@ -58,7 +58,7 @@ No se vuelven a discutir salvo que el usuario lo pida.
 - **Voceo en el panel con `speechSynthesis` del navegador.** El parlante se empareja por Bluetooth
   a nivel del sistema operativo: no se programa nada de Bluetooth. (La app móvil usa `flutter_tts`.)
 - **Qué prendas exige cada área vive en la tabla `RequisitosArea`**, no fijo en el código.
-  Cocina exige las tres; Servicio a mesas exige gorra y cubrebocas (así lo siembra
+  Cocina exige las tres; Servicio a mesas exige cubrebocas y mandil (así lo siembra
   `SembradorDatos`, que solo actúa con la base vacía).
 - **Modelo base: YOLOv8n.** YOLO12m se usa solo como corrida de comparación.
 - **Partición del dataset: 80/20 POR PERSONA**, con dos personas apartadas solo para validación
@@ -83,6 +83,9 @@ No se vuelven a discutir salvo que el usuario lo pida.
   un falso «sí trae cubrebocas» es mucho peor que mandar a reintentar.
 - El modelo real valida que sus clases sean exactamente `gorra`, `cubrebocas`, `mandil`; si no,
   `/salud` da el error y `/detectar` responde 503.
+- **`POST /encuadre`** (`app/encuadre.py`): dice si la persona está bien colocada, con `yolov8n-pose` ya
+  entrenado (`modelos/yolov8n-pose.pt`, no va a git). No toca `best.pt` ni `/detectar`. Es una ayuda: si el
+  modelo de pose falta, todo lo demás funciona. Se calienta al arrancar (la primera imagen tarda segundos).
 - Pruebas: `pytest` desde `servicio-ia/`. Las del modo real fabrican un `.pt` con pesos al azar.
 
 ## Contrato del servicio de IA
@@ -162,8 +165,8 @@ Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado 
 - [x] Julián: `best.pt` instalado en su PC con `MODO_SIMULADO=false` y `VERSION_MODELO=v1.0`. `/salud`
   sin error y `/detectar` con la forma del contrato (~0.3 s por ráfaga de 5 cuadros en CPU). Solo se
   probó con imágenes SIN las prendas: falta ver que las detecte.
-- [ ] Los dos: probar con la cámara real (completo, sin cubrebocas, cubrebocas en la barbilla, sin
-  gorra) y confirmar el umbral.
+- [x] Julián: pruebas con la cámara real en la marisquería y en casa (2026-12-07, ver la bitácora). El
+  umbral se queda en 0.6: subirlo no separa los falsos (llegaron a 0.91) de las gorras reales.
 
 ## Reglas
 
@@ -249,9 +252,14 @@ Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado 
 
 - Archivos: `Pages/Estacion/Index.cshtml(.cs)`, `wwwroot/js/estacion.js`, `Servicios/`.
 - **Flujo:** número con teclado en pantalla → `GET ?handler=Empleado&numero=` → cámara con guía de
-  la cadera para arriba → cuenta regresiva de 3 s → ráfaga de 5 cuadros en 2 s (recortados a 3:4,
+  la cadera para arriba → **espera a que esté dentro de la silueta** → cuenta regresiva de 3 s → ráfaga de 5 cuadros en 2 s (recortados a 3:4,
   igual que la vista previa) → `POST ?handler=Verificar` → resultado a pantalla completa y voz →
   a los 5 s, de vuelta al inicio.
+- **Encuadre:** un cuadro chico cada ~¼ s a `POST ?handler=Encuadre` (el panel pregunta a `/encuadre`).
+  Tres «listo» seguidos → silueta verde y cuenta; si se sale durante la cuenta, vuelve a esperar. Dice qué
+  corregir en pantalla y en voz (máximo cada 5 s). A los 60 s sin lograrlo, avisa y apaga la cámara. Si el
+  encuadre no responde 3 veces, sigue sin revisar la posición. Se apaga con `Estacion:ExigirEncuadre` en
+  `appsettings.json`. La app móvil todavía no lo usa.
 - **El navegador NO llama al servicio de Python.** Manda los cuadros al panel; el panel llama a
   `POST /detectar` (`ServicioDeteccion`), cruza con `RequisitosArea` (`EvaluadorCumplimiento`, solo
   las prendas **obligatorias** del área) y guarda. Así nadie puede registrar un «cumplió» falso.
@@ -330,6 +338,10 @@ Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado 
   en una sola página `Editar/{id?}` (sin JavaScript, POST → redirección, aviso con TempData en
   `_Aviso`), y **baja lógica** («Dar de baja» / «Reactivar» = campo `Activo`). **Nunca se borra un
   empleado**: sus verificaciones lo necesitan. Un empleado dado de baja no puede verificarse.
+- **Supervisor** (`Empleados.EsSupervisor`, casilla en alta/edición): quien lo tiene ve en la app
+  Supervisión, Registros, Estadísticas y Verificar; los demás, solo Mi historial. Es una casilla de un
+  empleado y no una cuenta admin aparte (una cuenta que no es persona saldría siempre «sin verificar»).
+  **No es seguridad:** no hay contraseña y la API no comprueba quién llama; decirlo en el reporte.
 - Validaciones: número solo dígitos (hasta 10) y **único** (se revisa antes de guardar y, si dos
   guardan a la vez, lo detiene el índice único); nombre, puesto y área obligatorios; solo áreas
   activas (o la que ya tenía).
@@ -349,7 +361,7 @@ Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado 
 
 - **La app Flutter NUNCA habla con el servicio de Python: todo pasa por esta API.**
 - Controladores `[ApiController]` en `Api/` (`EmpleadosController`, `VerificacionesController`,
-  `SupervisionController`, `TablerosController`), contratos en `Api/Contratos.cs`, mapeo a mano en
+  `SupervisionController`, `TablerosController`, `AreasController`), contratos en `Api/Contratos.cs`, mapeo a mano en
   `Api/Mapeo.cs`. Sin autenticación (proyecto escolar; identificación solo por número de empleado).
 - **Swagger** en `/swagger` (Swashbuckle.AspNetCore.SwaggerUI, sin CDN) sobre `/openapi/v1.json`
   (Microsoft.AspNetCore.OpenApi). Los comentarios `///` de controladores y contratos SON la
@@ -371,6 +383,8 @@ Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado 
 - **«Turno actual»**: no hay turnos en el sistema; son todos los empleados activos durante el día
   de hoy (la respuesta lo dice en `nota`).
 - La imagen anotada de una verificación: `GET /api/verificaciones/{id}/imagen`.
+- **Registros de todos:** `GET /api/verificaciones` con los filtros de la pantalla de Registros (usa el
+  mismo `FiltroRegistros`). `GET /api/areas` es para los filtros de la app.
 
 ## App móvil (`app-movil/`, Flutter, solo Android)
 
@@ -401,17 +415,25 @@ Carpeta de **Maryjose** (dataset, entrenamiento, pesos y métricas). Lo marcado 
   quedó sin memoria una vez con panel + servicio + emulador.
 - **Mi historial = seguimiento personal, no vigilancia**: la racha va primero y en grande; un día sin
   cumplir se dice «todavía puede cumplir hoy» en color de aviso (tertiary), nunca en rojo de error.
-- **Supervisión**: primero quienes se verificaron y no cumplieron, luego los sin verificar. Lo de
-  30 días es la versión compacta de Tableros; la prenda que más falta solo se resalta si domina (sin
-  empate), igual que en el panel.
+- **Secciones según el usuario** (`inicio_pantalla.dart`): el supervisor tiene cinco (Supervisión,
+  Registros, Estadísticas, Verificar y Mi historial); los demás solo ven Mi historial, sin barra inferior.
+- **Recarga:** cada sección se carga al entrar a ella y al volver a la app (mixin `RecargaAlEntrar`).
+- **Supervisión**: lo de hoy. Primero quienes se verificaron y no cumplieron, luego los sin verificar.
+- **Registros**: todos los empleados, con foto en chico, búsqueda y filtros (fecha, resultado y área). Al
+  tocar uno se abre el mismo detalle de Mi historial, con la persona arriba.
+- **Estadísticas**: los Tableros del panel (misma API, mismos números). Gráficas con `CustomPainter`, sin
+  librerías (`grafica_porcentaje.dart`), con el color `#0b7fa8` del panel, lectura al tocar y tabla de
+  datos. No trae la tira día por día de cada empleado, que no cabe en el teléfono.
 - **Verificar**: la cámara solo se enciende con la pestaña a la vista y se suelta al salir de ella o de
   la app (`activa` + `WidgetsBindingObserver`). Ráfaga de 5 fotos con `takePicture` repartidas en ~2 s
   (si la cámara es lenta tarda más); las fotos temporales se borran. Dispositivo: «App móvil · revisó
   <número de quien usa la app>». Si se corta la conexión A MEDIO ENVÍO, la verificación pudo guardarse
   (pasó en pruebas): la app lo dice y pide revisar Supervisión antes de repetir.
-- **Voz** (`flutter_tts`): es-MX si existe, si no cualquier español. Sin voz en español instalada,
-  avisa cómo instalarla (Ajustes > Accesibilidad > Texto a voz). El emulador la descarga de internet
-  la primera vez; para una demo sin internet, dejarla instalada antes.
+- **Voz** (`lib/voz.dart`, pedido de Julián 2026-12-08: que no haya que instalar nada): con una voz en
+  español **instalada** en el teléfono usa `flutter_tts` y dice el nombre; si no, suena una grabación de
+  `assets/voz/` (9 `.wav`, sin nombre) con `MediaPlayer` por el canal `higiene/voz` de `MainActivity.kt`.
+  Las genera `recursos/voz/generar_voces.ps1` con la voz es-MX de Windows. El manifiesto declara
+  `TTS_SERVICE` en `<queries>`: lo pide `flutter_tts` desde Android 11 para ver el motor de voz.
 
 ## Logo e instalación
 
@@ -465,9 +487,9 @@ Ya están en `.gitignore`.
   Registros (filtros, paginación, CSV y detalle), Tableros (tarjetas, 4 gráficas y por empleado),
   Empleados (alta, edición y baja lógica) y Áreas (alta, edición y prendas obligatorias).
 - Web API para la app con Swagger (`/swagger`).
-- App móvil: acceso por número (recordado); Mi historial (racha, hoy, verificaciones con su imagen),
-  Supervisión (pendientes de hoy, por área y 30 días compactos) y Verificar (cámara, ráfaga, envío,
-  resultado y voz).
+- App móvil: acceso por número (recordado); Mi historial (racha, hoy, verificaciones con su imagen) y,
+  para el supervisor, Supervisión (pendientes de hoy y por área), Registros (todos, con foto),
+  Estadísticas (los Tableros) y Verificar (cámara, ráfaga, envío, resultado y voz).
 - Maryjose (usuario de GitHub **Mxryz**) ya está invitada como colaboradora; trabaja `modelo/`.
 
 ## Bitácora (qué se ha hecho)
@@ -491,6 +513,33 @@ Requests de GitHub.
   comando de `renombrar_fotos.py` en `INSTALACION.md` y se actualiza esta documentación (rama
   `docs/ajustes-modelo`). Maryjose publicó el Release `v1.0` y corrigió los números de su guía. Se
   fusionaron los PR #8, #9 y #10, y el servicio de Julián ya corre con el modelo real.
-- **Siguiente:** probar con la cámara real y confirmar el umbral, probar la app móvil con el modelo
-  real, publicar el dataset en Mendeley Data y hacer el reporte. Cada decisión nueva se anota en su
+- **2026-12-07:** primeras pruebas con el modelo `v1.0` (Estación y Galaxy A32). Sin prendas, bien; un
+  casco no lo tomó como gorra. **Un cubrebocas azul no lo detectó en 6 de 6** (confianza ~0): el dataset
+  solo tiene cubrebocas **negro**. También hubo un falso mandil con chamarra (0.64). Decisión de Julián:
+  no reentrenar por ahora, probar con las mismas prendas del dataset y documentar la limitación. Se agregó
+  el encuadre a la Estación (rama `ia/encuadre-estacion`).
+- **2026-12-07 (tarde y noche):** 25 verificaciones con el modelo `v1.0` (folios 192 a 216), 20 en la
+  marisquería y 5 en casa, comparando cada foto a ojo (en el 197 y el 204 se contó gorra al revés):
+
+  | Prenda | La traía y la detectó | No la traía y dijo que sí |
+  |---|---|---|
+  | Cubrebocas (negro) | 18 de 19 | 0 de 6 |
+  | Mandil | 12 de 14 | 1 de 11 |
+  | Gorra | 14 de 14 | 6 de 11 |
+
+  Los 6 falsos de gorra fueron cabello oscuro con una pantalla encendida detrás; no se probó lo suficiente
+  sin ella para saber si es la causa. El mandil negro no se vio sobre ropa negra en 2 casos y una playera
+  negra se tomó por mandil en 1. Hubo **dos «equipo completo» falsos** en Cocina: 198 (gorra) y 213 (mandil).
+- **2026-12-08:** se decidió **no reentrenar** (lo informó Julián): las pruebas les parecieron
+  satisfactorias. Los números de arriba van al reporte como resultados y limitaciones. Servicio a mesas
+  exige **cubrebocas y mandil** (cambio a propósito de Julián). Supervisor en la app, con Registros y
+  Estadísticas.
+  El folio 214 se borró de la base con su foto, a petición de Julián; la tabla de arriba **sí lo cuenta**
+  (es el cubrebocas que no se detectó), así que las pruebas siguen siendo 25 aunque queden 24 registros.
+- **2026-12-08 (tarde):** 10 verificaciones más en una oficina (folios 217 a 226). Con las del día 7 son
+  **35**: cubrebocas 25 de 29 (0 falsos de 6), mandil 12 de 14 (2 falsos de 21), gorra 17 de 19 (**8 falsas de
+  16**). Dos gorras falsas fueron sin pantalla detrás: la pantalla no es la única causa. Tercer «equipo
+  completo» falso: 226 (un refrigerador negro tomado por mandil). Las prendas no vistas fueron con el teléfono,
+  muy cerca o a contraluz (la app no revisa el encuadre). El reporte usa estos totales.
+- **Siguiente:** publicar el dataset en Mendeley Data y hacer el reporte. Cada decisión nueva se anota en su
   sección y aquí, con fecha.
