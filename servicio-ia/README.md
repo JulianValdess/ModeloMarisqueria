@@ -56,6 +56,7 @@ Si el archivo no existe, no es un modelo válido o sus clases no son exactamente
 |---|---|---|
 | `MODO_SIMULADO` | `true` | Simulado o modelo real |
 | `RUTA_MODELO` | `modelos/best.pt` | Pesos (relativa a `servicio-ia/`) |
+| `RUTA_MODELO_POSE` | `modelos/yolov8n-pose.pt` | Modelo de pose para `/encuadre` (relativa a `servicio-ia/`) |
 | `VERSION_MODELO` | _(vacía)_ | Versión que se reporta; vacía = nombre y fecha del archivo (`best-2026-12-03`) |
 | `UMBRAL_CONFIANZA` | `0.6` | Confianza mínima para declarar **presente** una prenda |
 | `MAX_IMAGENES` | `10` | Cuadros máximos por petición |
@@ -109,11 +110,34 @@ Respuesta:
 - Errores: **400** si un archivo no es imagen o son demasiadas; **422** si falta `imagenes` o el
   umbral está fuera de rango; **503** si el modelo no se cargó.
 
+### `POST /encuadre`
+
+Dice si la persona está bien colocada **antes** de tomar las fotos. Multipart con `imagen` (un cuadro;
+basta con 360 px de ancho). No revisa prendas, no guarda nada y no cambia `/detectar`.
+
+```json
+{"listo": false, "indicacion": "alejese"}
+```
+
+`indicacion`: `listo`, `sin_persona`, `una_persona` (hay más de una), `alejese`, `acerquese`, `centrese`
+o `de_frente`. Las reglas y sus límites están en `app/encuadre.py`.
+
+Usa `yolov8n-pose`, un modelo **ya entrenado por ultralytics** que ubica nariz, hombros y cadera: no es el
+`best.pt` del proyecto ni reconoce a nadie. Se descarga una vez, con internet y el `.venv` activado:
+
+```bash
+python -c "from ultralytics import YOLO; YOLO('modelos/yolov8n-pose.pt')"
+```
+
+Si el archivo no está, `/encuadre` responde **503**, `/salud` dice `"encuadre_disponible": false` y la
+Estación toma la foto sin revisar la posición. En modo simulado siempre responde `listo`.
+
 ### `GET /salud`
 
 ```json
 {"estado": "ok", "modo_simulado": true, "modelo_cargado": true,
- "version_modelo": "simulado-0.1", "umbral": 0.6, "error": null}
+ "version_modelo": "simulado-0.1", "umbral": 0.6,
+ "encuadre_disponible": true, "error": null}
 ```
 
 ## Lógica de ráfaga

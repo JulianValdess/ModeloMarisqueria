@@ -20,10 +20,17 @@ class RespuestaDeteccion(BaseModel):
     imagen_anotada_base64: str
 
 
+class RespuestaEncuadre(BaseModel):
+    listo: bool
+    # "listo", "sin_persona", "una_persona", "alejese", "acerquese", "centrese" o "de_frente".
+    indicacion: str
+
+
 class RespuestaSalud(BaseModel):
     estado: str  # "ok" o "error"
     modo_simulado: bool
     modelo_cargado: bool
     version_modelo: str | None
     umbral: float
+    encuadre_disponible: bool  # si se puede usar POST /encuadre
     error: str | None = None

@@ -17,6 +17,7 @@ def test_salud_en_modo_simulado(cliente_simulado):
         "modelo_cargado": True,
         "version_modelo": "simulado-0.1",
         "umbral": 0.6,
+        "encuadre_disponible": True,
         "error": None,
     }
 
